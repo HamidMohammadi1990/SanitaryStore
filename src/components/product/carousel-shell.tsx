@@ -1,0 +1,78 @@
+"use client";
+
+import type { CSSProperties, ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+export function CarouselShell({
+  viewportRef,
+  children,
+  trackStyle,
+  onPrev,
+  onNext,
+  canPrev,
+  canNext,
+  page,
+  pageCount,
+  className,
+}: {
+  viewportRef: React.RefObject<HTMLDivElement | null>;
+  children: ReactNode;
+  trackStyle?: CSSProperties;
+  onPrev: () => void;
+  onNext: () => void;
+  canPrev: boolean;
+  canNext: boolean;
+  page: number;
+  pageCount: number;
+  className?: string;
+}) {
+  const dots = Math.max(1, pageCount);
+
+  return (
+    <div className={cn("product-carousel", className)}>
+      <div className="product-carousel__frame">
+        <button
+          type="button"
+          disabled={!canPrev}
+          onClick={onPrev}
+          className="product-carousel__nav product-carousel__nav--start"
+          aria-label="قبلی"
+        >
+          <ChevronRight className="size-5" strokeWidth={2} aria-hidden />
+        </button>
+
+        <div ref={viewportRef} className="product-carousel__viewport">
+          <div className="product-carousel__track flex gap-4" style={trackStyle}>
+            {children}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          disabled={!canNext}
+          onClick={onNext}
+          className="product-carousel__nav product-carousel__nav--end"
+          aria-label="بعدی"
+        >
+          <ChevronLeft className="size-5" strokeWidth={2} aria-hidden />
+        </button>
+      </div>
+
+      {dots > 1 ? (
+        <div className="mt-4 flex items-center justify-center gap-2" role="tablist" aria-label="صفحه‌های اسلایدر">
+          {Array.from({ length: dots }).map((_, index) => (
+            <span
+              key={index}
+              role="presentation"
+              className={cn(
+                "h-1.5 rounded-full transition-all duration-300",
+                index === page ? "w-7 bg-gold" : "w-1.5 bg-[var(--line)]",
+              )}
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
