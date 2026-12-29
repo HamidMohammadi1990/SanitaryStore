@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { ZoomIn } from "lucide-react";
+import { ImageLightbox } from "@/components/media/image-lightbox";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 
@@ -18,6 +20,7 @@ export function ProductGallery({
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const pointerStart = useRef<{ x: number } | null>(null);
   const startedAt = useRef(0);
   const elapsedBeforePause = useRef(0);
@@ -79,10 +82,18 @@ export function ProductGallery({
     window.setTimeout(() => setPaused(false), 400);
     if (!start) return;
     const delta = event.clientX - start.x;
-    if (Math.abs(delta) < 40) return;
+    if (Math.abs(delta) < 40) {
+      setLightboxOpen(true);
+      return;
+    }
     const rtl = document.documentElement.getAttribute("dir") === "rtl";
     const forward = delta < 0 ? 1 : -1;
     goTo(index + (rtl ? -forward : forward));
+  }
+
+  function openLightbox() {
+    setPaused(true);
+    setLightboxOpen(true);
   }
 
   return (
@@ -92,7 +103,7 @@ export function ProductGallery({
       onMouseLeave={() => setPaused(false)}
     >
       <div
-        className="product-gallery__stage"
+        className={cn("product-gallery__stage", "product-gallery__stage--zoom")}
         aria-live="polite"
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
@@ -116,6 +127,19 @@ export function ProductGallery({
           className="object-cover object-center select-none"
           draggable={false}
         />
+
+        <button
+          type="button"
+          className="product-gallery__zoom"
+          aria-label="بزرگ‌نمایی تصویر"
+          onClick={(event) => {
+            event.stopPropagation();
+            openLightbox();
+          }}
+          onPointerDown={(event) => event.stopPropagation()}
+        >
+          <ZoomIn className="size-4" aria-hidden />
+        </button>
 
         {multi ? (
           <div className="product-gallery__progress" aria-label="پیمایش تصاویر">
@@ -143,6 +167,18 @@ export function ProductGallery({
           </div>
         ) : null}
       </div>
+
+      <ImageLightbox
+        open={lightboxOpen}
+        onClose={() => {
+          setLightboxOpen(false);
+          setPaused(false);
+        }}
+        images={list}
+        index={index}
+        onIndexChange={goTo}
+        alt={alt}
+      />
     </div>
   );
 }

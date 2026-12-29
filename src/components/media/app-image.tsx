@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/cn";
 
@@ -20,8 +23,13 @@ export function AppImage({
   sizes = "(max-width: 768px) 100vw, 33vw",
   quality = 85,
 }: AppImageProps) {
+  const [loaded, setLoaded] = useState(false);
+
   return (
     <div className={cn("relative overflow-hidden bg-[var(--surface-2)]", className)}>
+      {!loaded && !priority ? (
+        <div className="skeleton-shimmer absolute inset-0 z-0" aria-hidden />
+      ) : null}
       <Image
         src={src}
         alt={alt}
@@ -32,8 +40,11 @@ export function AppImage({
         quality={quality}
         sizes={sizes}
         decoding="async"
+        onLoad={() => setLoaded(true)}
         className={cn(
           "object-cover transition duration-700 ease-out",
+          !loaded && !priority && "opacity-0",
+          loaded && "opacity-100",
           imageClassName,
         )}
       />

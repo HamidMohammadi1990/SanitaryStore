@@ -2,11 +2,12 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, Package } from "lucide-react";
+import { CheckCircle2, MapPin, Package } from "lucide-react";
 import type { ServicePackage } from "@/models";
 import { serviceCities } from "@/data/service-packages";
 import { Button } from "@/components/ui/button";
-import { Input, Label, Select, Textarea } from "@/components/ui/input";
+import { Input, Label, Textarea } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/select-field";
 import { JalaliDatePicker } from "@/components/ui/jalali-date-picker";
 import { submitInstallationRequest } from "@/services/installation.actions";
 import { formatPrice } from "@/lib/format";
@@ -124,13 +125,19 @@ export function InstallationForm({ packages }: { packages: ServicePackage[] }) {
         <FormSection title="نوع خدمت" description="بستهٔ نصب متناسب با محصول خود را انتخاب کنید.">
           <div>
             <Label htmlFor="packageId">بسته نصب</Label>
-            <Select id="packageId" name="packageId" defaultValue={preset} required>
-              {packages.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.title} — از {formatPrice(item.priceFrom)}
-                </option>
-              ))}
-            </Select>
+            <SelectField
+              id="packageId"
+              name="packageId"
+              label="بسته نصب"
+              defaultValue={preset}
+              required
+              icon={Package}
+              options={packages.map((item) => ({
+                value: item.id,
+                label: item.title,
+                hint: `از ${formatPrice(item.priceFrom)} · ${item.duration}`,
+              }))}
+            />
           </div>
         </FormSection>
 
@@ -164,13 +171,15 @@ export function InstallationForm({ packages }: { packages: ServicePackage[] }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="city">شهر</Label>
-              <Select id="city" name="city" defaultValue="کرج" required>
-                {serviceCities.map((city) => (
-                  <option key={city} value={city}>
-                    {city}
-                  </option>
-                ))}
-              </Select>
+              <SelectField
+                id="city"
+                name="city"
+                label="شهر"
+                defaultValue="کرج"
+                required
+                icon={MapPin}
+                options={serviceCities.map((city) => ({ value: city, label: city }))}
+              />
             </div>
             <div>
               <Label htmlFor="preferredDate">تاریخ پیشنهادی مراجعه</Label>

@@ -12,7 +12,7 @@ import { FINISH_LABELS, SITE } from "@/lib/constants";
 import { catalogImage } from "@/lib/catalog-images";
 import { products } from "@/data/products";
 import { AppImage } from "@/components/media/app-image";
-import { PageLoader } from "@/components/ui/page-loader";
+import { CartPageSkeleton } from "@/components/ui/page-skeleton";
 import type { CartItem } from "@/models";
 
 function cartItemImage(item: CartItem) {
@@ -33,7 +33,7 @@ export function CartView() {
   const shipProgress = Math.min(100, Math.round((total / SITE.freeShippingFrom) * 100));
 
   if (!hydrated) {
-    return <PageLoader variant="default" compact />;
+    return <CartPageSkeleton />;
   }
 
   if (!items.length) {

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import Image from "next/image";
 import Link from "next/link";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, Heart, MessageCircle, Send, X } from "lucide-react";
+import { ChevronLeft, Heart, MessageCircle, Send, X } from "lucide-react";
 import type { Story } from "@/models/story";
 import { useStoryEngagementStore } from "@/store/story-engagement.store";
 import { useAuthStore } from "@/store/auth.store";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 
 const DEFAULT_SLIDE_MS = 12_000;
+const COMMENTS_PAGE_SIZE = 8;
 
 function formatCommentTime(iso: string) {
   return new Intl.DateTimeFormat("fa-IR", {
@@ -40,6 +41,7 @@ export function StoryViewer({
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [commentDraft, setCommentDraft] = useState("");
+  const [commentPage, setCommentPage] = useState(1);
   const [mounted, setMounted] = useState(false);
   const paused = commentsOpen || authOpen;
   const startedAt = useRef(0);
@@ -93,8 +95,17 @@ export function StoryViewer({
       setSlideIndex(0);
       setCommentsOpen(false);
       setCommentDraft("");
+      setCommentPage(1);
     }
   }, [open, initialStoryIndex]);
+
+  useEffect(() => {
+    setCommentPage(1);
+  }, [story?.id]);
+
+  useEffect(() => {
+    if (commentsOpen) setCommentPage(1);
+  }, [commentsOpen]);
 
   useEffect(() => {
     if (!open || !story) return;
@@ -175,6 +186,9 @@ export function StoryViewer({
     }
     addComment(story.id, commentDraft, user.name);
     setCommentDraft("");
+    const nextTotal =
+      story.seedComments.length + (userCommentsMap[story.id]?.length ?? 0) + 1;
+    setCommentPage(Math.max(1, Math.ceil(nextTotal / COMMENTS_PAGE_SIZE)));
   }
 
   if (!mounted || !open || !story || !slide) return null;
@@ -182,6 +196,12 @@ export function StoryViewer({
   const liked = likedStoryIds.includes(story.id);
   const likes = story.baseLikeCount + (liked ? 1 : 0);
   const comments = [...story.seedComments, ...(userCommentsMap[story.id] ?? [])];
+  const commentPageCount = Math.max(1, Math.ceil(comments.length / COMMENTS_PAGE_SIZE));
+  const safeCommentPage = Math.min(commentPage, commentPageCount);
+  const pagedComments = comments.slice(
+    (safeCommentPage - 1) * COMMENTS_PAGE_SIZE,
+    safeCommentPage * COMMENTS_PAGE_SIZE,
+  );
 
   return createPortal(
     <div
@@ -336,15 +356,20 @@ export function StoryViewer({
             <div className="flex max-h-[70%] flex-col rounded-t-2xl border border-white/10 bg-[var(--surface)] text-foreground shadow-2xl">
               <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
                 <p className="text-sm font-semibold">نظرات ({formatNumber(comments.length)})</p>
-                <button type="button" onClick={() => setCommentsOpen(false)} aria-label="بستن">
-                  <ChevronRight className="size-5 text-[var(--muted)]" />
+                <button
+                  type="button"
+                  onClick={() => setCommentsOpen(false)}
+                  className="grid size-9 place-items-center rounded-full border border-[var(--line)] text-[var(--muted)] transition hover:border-gold hover:text-foreground"
+                  aria-label="بستن نظرات"
+                >
+                  <X className="size-4" aria-hidden />
                 </button>
               </div>
-              <ul className="flex-1 list-none space-y-3 overflow-y-auto p-4">
+              <ul className="min-h-[6rem] flex-1 list-none space-y-3 overflow-y-auto p-4">
                 {comments.length === 0 ? (
                   <li className="text-center text-sm text-[var(--muted)]">اولین نفر نظر بدهید.</li>
                 ) : (
-                  comments.map((c) => (
+                  pagedComments.map((c) => (
                     <li key={c.id} className="text-sm">
                       <p className="font-semibold">{c.authorName}</p>
                       <p className="mt-0.5 leading-6 text-[var(--muted)]">{c.text}</p>
@@ -353,6 +378,34 @@ export function StoryViewer({
                   ))
                 )}
               </ul>
+              {commentPageCount > 1 ? (
+                <nav
+                  className="flex items-center justify-between gap-3 border-t border-[var(--line)] px-4 py-2.5"
+                  aria-label="صفحه‌بندی نظرات"
+                >
+                  <button
+                    type="button"
+                    disabled={safeCommentPage <= 1}
+                    onClick={() => setCommentPage((p) => Math.max(1, p - 1))}
+                    className="rounded-full px-3 py-1.5 text-xs font-medium text-[var(--muted)] transition enabled:hover:bg-[var(--surface-2)] enabled:hover:text-foreground disabled:opacity-40"
+                  >
+                    قبلی
+                  </button>
+                  <p className="text-xs text-[var(--muted)]">
+                    صفحه {formatNumber(safeCommentPage)} از {formatNumber(commentPageCount)}
+                    <span className="mx-1 text-[var(--line)]">·</span>
+                    {formatNumber(comments.length)} نظر
+                  </p>
+                  <button
+                    type="button"
+                    disabled={safeCommentPage >= commentPageCount}
+                    onClick={() => setCommentPage((p) => Math.min(commentPageCount, p + 1))}
+                    className="rounded-full px-3 py-1.5 text-xs font-medium text-[var(--muted)] transition enabled:hover:bg-[var(--surface-2)] enabled:hover:text-foreground disabled:opacity-40"
+                  >
+                    بعدی
+                  </button>
+                </nav>
+              ) : null}
               {user ? (
                 <form onSubmit={submitComment} className="flex gap-2 border-t border-[var(--line)] p-3">
                   <input

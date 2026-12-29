@@ -28,19 +28,22 @@ export function CarouselShell({
   className?: string;
 }) {
   const dots = Math.max(1, pageCount);
+  const showNav = canPrev || canNext;
 
   return (
     <div className={cn("product-carousel", className)}>
       <div className="product-carousel__frame">
-        <button
-          type="button"
-          disabled={!canPrev}
-          onClick={onPrev}
-          className="product-carousel__nav product-carousel__nav--start"
-          aria-label="قبلی"
-        >
-          <ChevronRight className="size-5" strokeWidth={2} aria-hidden />
-        </button>
+        {showNav ? (
+          <button
+            type="button"
+            disabled={!canPrev}
+            onClick={onPrev}
+            className="product-carousel__nav product-carousel__nav--start"
+            aria-label="قبلی"
+          >
+            <ChevronRight className="size-5" strokeWidth={2} aria-hidden />
+          </button>
+        ) : null}
 
         <div ref={viewportRef} className="product-carousel__viewport">
           <div className="product-carousel__track flex gap-4" style={trackStyle}>
@@ -48,15 +51,17 @@ export function CarouselShell({
           </div>
         </div>
 
-        <button
-          type="button"
-          disabled={!canNext}
-          onClick={onNext}
-          className="product-carousel__nav product-carousel__nav--end"
-          aria-label="بعدی"
-        >
-          <ChevronLeft className="size-5" strokeWidth={2} aria-hidden />
-        </button>
+        {showNav ? (
+          <button
+            type="button"
+            disabled={!canNext}
+            onClick={onNext}
+            className="product-carousel__nav product-carousel__nav--end"
+            aria-label="بعدی"
+          >
+            <ChevronLeft className="size-5" strokeWidth={2} aria-hidden />
+          </button>
+        ) : null}
       </div>
 
       {dots > 1 ? (

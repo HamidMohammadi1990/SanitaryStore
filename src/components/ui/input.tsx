@@ -7,7 +7,7 @@ import type {
 } from "react";
 
 const fieldClass =
-  "w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm outline-none transition-colors focus:border-gold focus:ring-2 focus:ring-gold/20 dark:bg-[var(--surface-2)]";
+  "w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm text-foreground outline-none transition-[border-color,box-shadow,background-color] focus:border-gold focus:ring-2 focus:ring-gold/20 dark:bg-[var(--surface-2)]";
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(fieldClass, className)} {...props} />;

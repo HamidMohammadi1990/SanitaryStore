@@ -7,7 +7,7 @@ import { Header } from "./header";
 import { ScrollToTop } from "@/components/ui/scroll-to-top";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { PwaInstallBanner } from "@/components/pwa/pwa-install-banner";
-import { isAuthPath } from "@/lib/auth-paths";
+import { isAdminPath, isAuthPath } from "@/lib/auth-paths";
 import type { Category } from "@/models";
 
 export function SiteFrame({
@@ -19,6 +19,12 @@ export function SiteFrame({
   footer: ReactNode;
   children: ReactNode;
 }) {
+  const pathname = usePathname();
+
+  if (isAdminPath(pathname)) {
+    return <>{children}</>;
+  }
+
   return (
     <>
       <Header tree={tree} />

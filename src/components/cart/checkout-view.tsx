@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatPrice } from "@/lib/format";
-import { PageLoader } from "@/components/ui/page-loader";
+import { CheckoutPageSkeleton } from "@/components/ui/page-skeleton";
 
 export function CheckoutView() {
   const hydrated = useHydrated();
@@ -17,7 +17,7 @@ export function CheckoutView() {
   const clear = useCartStore((state) => state.clear);
   const [done, setDone] = useState(false);
 
-  if (!hydrated) return <PageLoader compact />;
+  if (!hydrated) return <CheckoutPageSkeleton />;
 
   if (!items.length && !done) {
     return (

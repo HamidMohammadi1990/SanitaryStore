@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppProviders } from "@/providers/app-providers";
-import { SiteShell } from "@/components/layout/site-shell";
 import { SITE } from "@/lib/constants";
 import { vazirmatn } from "@/fonts";
 import { DEFAULT_OG_IMAGE, SITE_URL, absoluteImage, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
@@ -91,9 +90,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col font-sans">
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
-        <AppProviders>
-          <SiteShell>{children}</SiteShell>
-        </AppProviders>
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

@@ -10,7 +10,7 @@ import { CalendarDays } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const pickerInputClass =
-  "w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-3 text-sm outline-none transition-colors focus:border-gold focus:ring-2 focus:ring-gold/20 dark:bg-[var(--surface-2)] ps-11 pe-4";
+  "w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-3 text-sm text-foreground outline-none transition-colors placeholder:text-[var(--muted)] focus:border-gold focus:ring-2 focus:ring-gold/20 dark:bg-[var(--surface-2)] ps-11 pe-4";
 
 export function JalaliDatePicker({
   name,
@@ -50,6 +50,7 @@ export function JalaliDatePicker({
         minDate={minDate}
         placeholder={placeholder}
         inputClass={pickerInputClass}
+        className="khorshid-calendar"
         containerClassName="khorshid-datepicker w-full"
         calendarPosition="bottom-start"
         arrow={false}

@@ -57,7 +57,12 @@ export function LoginForm({
 
     setError("");
     setPending(true);
-    login(phone);
+    const ok = login(phone, password);
+    setPending(false);
+    if (!ok) {
+      setError("شماره موبایل یا رمز عبور اشتباه است.");
+      return;
+    }
     if (mode === "page") router.push(next);
     else onSuccess?.();
   }

@@ -1,13 +1,18 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Story } from "@/models/story";
 import { Container } from "@/components/ui/container";
 import { useStoryEngagementStore } from "@/store/story-engagement.store";
-import { StoryViewer } from "@/components/stories/story-viewer";
 import { cn } from "@/lib/cn";
+
+const StoryViewer = dynamic(
+  () => import("@/components/stories/story-viewer").then((mod) => ({ default: mod.StoryViewer })),
+  { ssr: false },
+);
 
 export function StoryStrip({ stories }: { stories: Story[] }) {
   const [open, setOpen] = useState(false);
@@ -163,7 +168,14 @@ export function StoryStrip({ stories }: { stories: Story[] }) {
         </Container>
       </section>
 
-      <StoryViewer stories={stories} initialStoryIndex={startIndex} open={open} onClose={closeViewer} />
+      {open ? (
+        <StoryViewer
+          stories={stories}
+          initialStoryIndex={startIndex}
+          open
+          onClose={closeViewer}
+        />
+      ) : null}
     </>
   );
 }

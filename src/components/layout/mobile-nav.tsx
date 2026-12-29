@@ -21,6 +21,10 @@ import {
 } from "lucide-react";
 import { Logo } from "./logo";
 import { SearchBox } from "./search-box";
+import { UserProfileCard } from "@/components/auth/user-profile-card";
+import { LogoutButton } from "@/components/auth/logout-button";
+import { useAuthStore } from "@/store/auth.store";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { NAV_LINKS, SITE } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 
@@ -48,6 +52,8 @@ export function MobileNav({
 }) {
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
+  const hydrated = useHydrated();
+  const user = useAuthStore((state) => state.user);
 
   useEffect(() => setMounted(true), []);
 
@@ -148,26 +154,51 @@ export function MobileNav({
           </ul>
 
           <p className="mobile-nav-section-label mb-2 mt-6 px-1">حساب کاربری</p>
-          <Link
-            href="/login"
-            onClick={onClose}
-            className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-3 transition hover:border-gold/35"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-gold-deep dark:text-gold-soft">
-              <LogIn className="size-[1.125rem]" aria-hidden />
-            </span>
-            <span className="text-sm font-medium">ورود</span>
-          </Link>
-          <Link
-            href="/register"
-            onClick={onClose}
-            className="mt-2 flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-3 transition hover:border-gold/35"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-gold-deep dark:text-gold-soft">
-              <UserPlus className="size-[1.125rem]" aria-hidden />
-            </span>
-            <span className="text-sm font-medium">ثبت‌نام</span>
-          </Link>
+          {hydrated && user ? (
+            <>
+              <UserProfileCard user={user} compact className="mb-2" />
+              <Link
+                href="/account"
+                onClick={onClose}
+                className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-3 transition hover:border-gold/35"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-gold-deep dark:text-gold-soft">
+                  <LogIn className="size-[1.125rem]" aria-hidden />
+                </span>
+                <span className="text-sm font-medium">مدیریت حساب</span>
+              </Link>
+              <LogoutButton
+                variant="nav"
+                onAfterLogout={onClose}
+                className="mt-2 flex w-full items-center gap-3 rounded-2xl border border-dashed border-[var(--line)] px-3 py-3 text-sm font-medium text-[var(--muted)] transition hover:border-gold/35"
+              >
+                خروج از حساب
+              </LogoutButton>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                onClick={onClose}
+                className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-3 transition hover:border-gold/35"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-gold-deep dark:text-gold-soft">
+                  <LogIn className="size-[1.125rem]" aria-hidden />
+                </span>
+                <span className="text-sm font-medium">ورود</span>
+              </Link>
+              <Link
+                href="/register"
+                onClick={onClose}
+                className="mt-2 flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-3 transition hover:border-gold/35"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-gold-deep dark:text-gold-soft">
+                  <UserPlus className="size-[1.125rem]" aria-hidden />
+                </span>
+                <span className="text-sm font-medium">ثبت‌نام</span>
+              </Link>
+            </>
+          )}
 
           <p className="mobile-nav-section-label mb-2 mt-6 px-1">تماس و پشتیبانی</p>
           <a

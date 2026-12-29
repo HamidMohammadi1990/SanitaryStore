@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { FolderTree, Layers, Package, X } from "lucide-react";
@@ -8,6 +8,7 @@ import { AppImage } from "@/components/media/app-image";
 import { formatPrice } from "@/lib/format";
 import { quickSearch, type QuickSearchItem } from "@/lib/quick-search";
 import { SearchQueryInput } from "@/components/layout/search-query-input";
+import { SearchModalBodySkeleton } from "@/components/ui/page-skeleton";
 
 export function SearchModal({
   open,
@@ -24,7 +25,9 @@ export function SearchModal({
 }) {
   const [mounted, setMounted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const result = useMemo(() => quickSearch(query), [query]);
+  const deferredQuery = useDeferredValue(query);
+  const isSearching = query.trim() !== deferredQuery.trim();
+  const result = useMemo(() => quickSearch(deferredQuery), [deferredQuery]);
   const total =
     result.categories.length + result.subcategories.length + result.products.length;
 
@@ -107,9 +110,12 @@ export function SearchModal({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
-          {query.trim() && total === 0 ? (
+          {isSearching ? (
+            <SearchModalBodySkeleton />
+          ) : deferredQuery.trim() && total === 0 ? (
             <p className="px-1 py-10 text-center text-sm leading-7 text-[var(--muted)]">
-              نتیجه‌ای برای «{query.trim()}» پیدا نشد. واژه دیگری مثل روشویی یا شیر را امتحان کنید.
+              نتیجه‌ای برای «{deferredQuery.trim()}» پیدا نشد. واژه دیگری مثل روشویی یا شیر را
+              امتحان کنید.
             </p>
           ) : (
             <div className="space-y-6">
@@ -117,10 +123,10 @@ export function SearchModal({
                 title="دسته‌بندی‌ها"
                 icon={FolderTree}
                 items={result.categories}
-                emptyHint={query.trim() ? "دسته‌ای مطابق جستجو نیست." : undefined}
+                emptyHint={deferredQuery.trim() ? "دسته‌ای مطابق جستجو نیست." : undefined}
                 onSelect={go}
               />
-              {query.trim() ? (
+              {deferredQuery.trim() ? (
                 <ResultSection
                   title="زیردسته‌ها"
                   icon={Layers}
@@ -133,7 +139,7 @@ export function SearchModal({
                 title="محصولات"
                 icon={Package}
                 items={result.products}
-                emptyHint={query.trim() ? "محصولی مطابق جستجو نیست." : undefined}
+                emptyHint={deferredQuery.trim() ? "محصولی مطابق جستجو نیست." : undefined}
                 onSelect={go}
                 showPrice
               />

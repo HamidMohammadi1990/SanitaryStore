@@ -2,7 +2,166 @@ import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/cn";
 
 function Bone({ className }: { className?: string }) {
-  return <div className={cn("skeleton-shimmer rounded-2xl bg-[var(--surface-2)]", className)} />;
+  return (
+    <div
+      className={cn("skeleton-shimmer rounded-2xl bg-[var(--surface-2)]", className)}
+      aria-hidden
+    />
+  );
+}
+
+export function SearchResultRowSkeleton() {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl px-2 py-2">
+      <Bone className="size-14 shrink-0 rounded-xl" />
+      <div className="min-w-0 flex-1 space-y-2">
+        <Bone className="h-4 w-[78%]" />
+        <Bone className="h-3 w-[52%]" />
+        <Bone className="mt-1 h-3 w-20" />
+      </div>
+    </div>
+  );
+}
+
+function SearchResultSectionSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <section aria-hidden>
+      <div className="mb-2 flex items-center gap-2 px-1">
+        <Bone className="size-3.5 rounded-md" />
+        <Bone className="h-3 w-20" />
+        <Bone className="h-5 w-8 rounded-full" />
+      </div>
+      <ul className="space-y-1.5">
+        {Array.from({ length: rows }).map((_, i) => (
+          <li key={i}>
+            <SearchResultRowSkeleton />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function SearchModalBodySkeleton() {
+  return (
+    <div className="space-y-6" role="status" aria-live="polite" aria-busy="true">
+      <span className="sr-only">در حال جستجو…</span>
+      <SearchResultSectionSkeleton rows={2} />
+      <SearchResultSectionSkeleton rows={4} />
+    </div>
+  );
+}
+
+export function SearchPageSkeleton() {
+  return (
+    <>
+      <HeroPageSkeleton />
+      <Container className="py-10">
+        <Bone className="mx-auto mb-8 h-11 w-full max-w-lg rounded-full" />
+        <ProductGridSkeleton count={6} />
+      </Container>
+    </>
+  );
+}
+
+export function CartLineSkeleton() {
+  return (
+    <article className="flex gap-4 rounded-[1.5rem] border border-[var(--line)] bg-[var(--surface)] p-4 sm:gap-5 sm:p-5">
+      <Bone className="size-24 shrink-0 rounded-2xl sm:size-32" />
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <Bone className="h-5 w-[85%]" />
+        <Bone className="h-6 w-24 rounded-full" />
+        <div className="mt-auto flex items-center justify-between gap-3">
+          <Bone className="h-10 w-28 rounded-full" />
+          <Bone className="h-6 w-24" />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function CartPageSkeleton() {
+  return (
+    <div
+      className="grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.75fr)] lg:items-start"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <span className="sr-only">در حال بارگذاری سبد خرید…</span>
+      <div className="space-y-4">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <CartLineSkeleton key={i} />
+        ))}
+      </div>
+      <aside className="soft-card space-y-4 p-6">
+        <Bone className="h-4 w-32" />
+        <Bone className="h-8 w-40" />
+        <Bone className="h-2 w-full rounded-full" />
+        <Bone className="h-12 w-full rounded-2xl" />
+      </aside>
+    </div>
+  );
+}
+
+export function CheckoutPageSkeleton() {
+  return (
+    <div
+      className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <span className="sr-only">در حال بارگذاری فرم تسویه…</span>
+      <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6">
+        <Bone className="h-8 w-36" />
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="space-y-2">
+            <Bone className="h-3 w-24" />
+            <Bone className="h-11 w-full rounded-2xl" />
+          </div>
+        ))}
+        <Bone className="h-24 w-full rounded-2xl" />
+      </div>
+      <aside className="h-fit space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6">
+        <Bone className="h-4 w-16" />
+        <Bone className="h-8 w-32" />
+        <Bone className="h-12 w-full rounded-2xl" />
+      </aside>
+    </div>
+  );
+}
+
+export function WishlistPageSkeleton() {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true">
+      <span className="sr-only">در حال بارگذاری علاقه‌مندی‌ها…</span>
+      <Bone className="mb-8 h-[5.5rem] rounded-[1.5rem] sm:h-24" />
+      <ProductGridSkeleton count={4} />
+    </div>
+  );
+}
+
+export function InstallationFormSkeleton() {
+  return (
+    <div
+      className="soft-card space-y-5 rounded-[var(--radius-card)] p-6 sm:p-8"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <span className="sr-only">در حال بارگذاری فرم درخواست نصب…</span>
+      <Bone className="h-8 w-2/3" />
+      <Bone className="h-4 w-full" />
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="space-y-2">
+          <Bone className="h-3 w-28" />
+          <Bone className="h-11 w-full rounded-2xl" />
+        </div>
+      ))}
+      <Bone className="h-12 w-full rounded-2xl" />
+    </div>
+  );
 }
 
 export function ProductGridSkeleton({ count = 8 }: { count?: number }) {

@@ -225,6 +225,57 @@ body {
   cursor: grabbing;
 }
 
+.product-gallery__stage--zoom {
+  cursor: zoom-in;
+}
+
+.product-gallery__stage--zoom:active {
+  cursor: zoom-in;
+}
+
+.product-gallery__zoom {
+  position: absolute;
+  top: 0.85rem;
+  inset-inline-start: 0.85rem;
+  z-index: 3;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--foreground);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+
+.product-gallery__zoom:hover {
+  border-color: var(--color-gold);
+  color: var(--color-gold-deep);
+}
+
+.image-lightbox__nav {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, white 30%, transparent);
+  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  color: white;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s;
+}
+
+.image-lightbox__nav:hover {
+  background: color-mix(in srgb, var(--color-ink) 62%, transparent);
+}
+
 .product-gallery__progress {
   position: absolute;
   inset-inline: 1rem;
@@ -1604,22 +1655,35 @@ body {
   transform: rotate(180deg);
 }
 
-/* تقویم شمسی — فرم نصب */
-.khorshid-datepicker .rmdp-wrapper {
+/* تقویم شمسی — فرم نصب (روز / شب) */
+.khorshid-datepicker.rmdp-container {
+  width: 100%;
+}
+
+.khorshid-datepicker .rmdp-wrapper,
+.khorshid-datepicker .khorshid-calendar,
+.khorshid-datepicker .rmdp-month-picker,
+.khorshid-datepicker .rmdp-year-picker {
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--line) !important;
   border-radius: 1.15rem;
-  border: 1px solid var(--line);
-  background: var(--surface);
   box-shadow: var(--shadow-hover);
+}
+
+.khorshid-datepicker .rmdp-wrapper {
   padding: 0.35rem;
 }
 
 .khorshid-datepicker .rmdp-calendar {
+  background: transparent !important;
   padding: 0.35rem 0.5rem 0.5rem;
 }
 
+.khorshid-datepicker .rmdp-header,
 .khorshid-datepicker .rmdp-header-values,
 .khorshid-datepicker .rmdp-week-day {
-  color: var(--muted);
+  color: var(--muted) !important;
   font-weight: 600;
   font-size: 0.75rem;
 }
@@ -1627,21 +1691,44 @@ body {
 .khorshid-datepicker .rmdp-day span {
   border-radius: 0.65rem;
   font-size: 0.8rem;
+  color: var(--foreground) !important;
+  background: transparent;
 }
 
-.khorshid-datepicker .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden) span:hover {
-  background: color-mix(in srgb, var(--color-gold) 18%, transparent);
-  color: var(--foreground);
+.khorshid-datepicker .rmdp-day.rmdp-disabled span,
+.khorshid-datepicker .rmdp-day.rmdp-deactive span,
+.khorshid-datepicker .rmdp-day.rmdp-day-hidden span {
+  color: var(--muted) !important;
+  background: transparent !important;
+  opacity: 0.4;
+}
+
+.khorshid-datepicker .rmdp-day:not(.rmdp-disabled):not(.rmdp-deactive):not(.rmdp-day-hidden) span:hover {
+  background: color-mix(in srgb, var(--color-gold) 18%, transparent) !important;
+  color: var(--foreground) !important;
+}
+
+.khorshid-datepicker .rmdp-day.rmdp-today span {
+  background: transparent !important;
+  color: var(--color-gold-deep) !important;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+  opacity: 1;
+}
+
+.dark .khorshid-datepicker .rmdp-day.rmdp-today span {
+  color: var(--color-gold-soft) !important;
 }
 
 .khorshid-datepicker .rmdp-day.rmdp-selected span:not(.highlight) {
   background: var(--color-gold) !important;
   color: var(--color-ink) !important;
   box-shadow: 0 4px 14px -6px color-mix(in srgb, var(--color-gold) 55%, transparent);
+  opacity: 1;
+  border-color: transparent;
 }
 
-.khorshid-datepicker .rmdp-day.rmdp-today span {
-  border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+.khorshid-datepicker .rmdp-arrow-container {
+  border-radius: 0.55rem;
 }
 
 .khorshid-datepicker .rmdp-arrow-container:hover {
@@ -1655,6 +1742,15 @@ body {
 
 .dark .khorshid-datepicker .rmdp-arrow {
   border-color: var(--color-gold-soft);
+}
+
+.khorshid-datepicker .ep-arrow::after {
+  background: var(--surface) !important;
+}
+
+.khorshid-datepicker .ep-arrow.ep-shadow::after,
+.khorshid-datepicker .ep-popper-shadow {
+  box-shadow: var(--shadow-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {

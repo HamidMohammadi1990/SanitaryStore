@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { ChevronDown, Menu } from "lucide-react";
 import { Suspense, useRef, useState } from "react";
 import { Logo } from "./logo";
-import { MobileNav } from "./mobile-nav";
 import { ThemeToggle } from "./theme-toggle";
 import { SearchBox } from "./search-box";
 import { CartLink } from "./cart-link";
@@ -14,7 +14,19 @@ import { NAV_LINKS } from "@/lib/constants";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/cn";
 import type { Category } from "@/models";
-import { CategoryMegaMenu } from "@/components/layout/category-mega-menu";
+
+const MobileNav = dynamic(
+  () => import("./mobile-nav").then((mod) => ({ default: mod.MobileNav })),
+  { ssr: false },
+);
+
+const CategoryMegaMenu = dynamic(
+  () =>
+    import("@/components/layout/category-mega-menu").then((mod) => ({
+      default: mod.CategoryMegaMenu,
+    })),
+  { ssr: false },
+);
 
 interface HeaderProps {
   tree: (Category & { children: Category[] })[];
@@ -92,7 +104,7 @@ export function Header({ tree }: HeaderProps) {
             )}
           </nav>
           <div className="ms-auto flex items-center gap-2">
-            <SearchBox className="hidden w-64 xl:block" />
+            <SearchBox variant="icon" />
             <ThemeToggle />
             <WishlistLink />
             <CartLink />
@@ -113,9 +125,11 @@ export function Header({ tree }: HeaderProps) {
         ) : null}
       </div>
 
-      <Suspense fallback={null}>
-        <MobileNav open={open} onClose={() => setOpen(false)} />
-      </Suspense>
+      {open ? (
+        <Suspense fallback={null}>
+          <MobileNav open onClose={() => setOpen(false)} />
+        </Suspense>
+      ) : null}
     </header>
   );
 }

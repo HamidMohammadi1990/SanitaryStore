@@ -8,7 +8,7 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { Button } from "@/components/ui/button";
 import { products } from "@/data/products";
 import { ProductCard } from "./product-card";
-import { PageLoader } from "@/components/ui/page-loader";
+import { WishlistPageSkeleton } from "@/components/ui/page-skeleton";
 import { formatNumber } from "@/lib/format";
 
 export function WishlistView() {
@@ -22,7 +22,7 @@ export function WishlistView() {
   }, []);
 
   if (!hydrated || !ready) {
-    return <PageLoader compact />;
+    return <WishlistPageSkeleton />;
   }
 
   const list = products.filter((product) => ids.includes(product.id));

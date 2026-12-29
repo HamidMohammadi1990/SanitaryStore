@@ -14,3 +14,10 @@ export function normalizeMobile(value: string): string {
 export function isIranMobile(value: string): boolean {
   return /^09\d{9}$/.test(normalizeMobile(value));
 }
+
+export function formatMobileDisplay(value: string): string {
+  const digits = normalizeMobile(value);
+  if (!/^09\d{9}$/.test(digits)) return value;
+  const fa = digits.replace(/\d/g, (d) => FA_DIGITS[Number(d)] ?? d);
+  return `${fa.slice(0, 4)} ${fa.slice(4, 7)} ${fa.slice(7)}`;
+}

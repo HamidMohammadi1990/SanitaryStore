@@ -8,17 +8,40 @@ export interface CatalogSummary {
   specialtyGroupCount: number;
 }
 
-async function getAll(): Promise<Category[]> {
-  "use cache";
+function buildCategoriesWithCounts(): Category[] {
+  const byParentId = new Map<string, number>();
+  const bySubcategoryId = new Map<string, number>();
+
+  for (const product of products) {
+    byParentId.set(product.categoryId, (byParentId.get(product.categoryId) ?? 0) + 1);
+    if (product.subcategoryId) {
+      bySubcategoryId.set(
+        product.subcategoryId,
+        (bySubcategoryId.get(product.subcategoryId) ?? 0) + 1,
+      );
+    }
+  }
+
   return categories.map((category) => ({
     ...category,
-    productCount: products.filter((product) => {
-      if (category.parentId) {
-        return product.subcategoryId === category.id;
-      }
-      return product.categoryId === category.id;
-    }).length,
+    productCount: category.parentId
+      ? (bySubcategoryId.get(category.id) ?? 0)
+      : (byParentId.get(category.id) ?? 0),
   }));
+}
+
+const categoriesWithCounts = buildCategoriesWithCounts();
+
+const rootCategories = categoriesWithCounts.filter((category) => category.parentId === null);
+
+const categoryTree = rootCategories.map((root) => ({
+  ...root,
+  children: categoriesWithCounts.filter((category) => category.parentId === root.id),
+}));
+
+async function getAll(): Promise<Category[]> {
+  "use cache";
+  return categoriesWithCounts;
 }
 
 export async function getCategories(): Promise<Category[]> {
@@ -26,39 +49,29 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 export async function getRootCategories(): Promise<Category[]> {
-  const all = await getAll();
-  return all.filter((category) => category.parentId === null);
+  return rootCategories;
 }
 
 export async function getFeaturedCategories(): Promise<Category[]> {
-  const roots = await getRootCategories();
-  return roots.filter((category) => category.featured);
+  return rootCategories.filter((category) => category.featured);
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | undefined> {
-  const all = await getAll();
-  return all.find((category) => category.slug === slug);
+  return categoriesWithCounts.find((category) => category.slug === slug);
 }
 
 export async function getSubcategories(parentId: string): Promise<Category[]> {
-  const all = await getAll();
-  return all.filter((category) => category.parentId === parentId);
+  return categoriesWithCounts.filter((category) => category.parentId === parentId);
 }
 
 export async function getCategoryTree() {
-  const roots = await getRootCategories();
-  const all = await getAll();
-  return roots.map((root) => ({
-    ...root,
-    children: all.filter((category) => category.parentId === root.id),
-  }));
+  return categoryTree;
 }
 
 export async function getCatalogSummary(): Promise<CatalogSummary> {
-  const roots = await getRootCategories();
   return {
     productTotal: products.length,
     familyCount: 2,
-    specialtyGroupCount: roots.length,
+    specialtyGroupCount: rootCategories.length,
   };
 }

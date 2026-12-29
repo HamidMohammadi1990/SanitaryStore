@@ -9,10 +9,11 @@ export function Logo({
 }: {
   className?: string;
   compact?: boolean;
-  /** پس‌زمینهٔ تیره (فوتر) */
-  variant?: "default" | "onDark";
+  /** پس‌زمینهٔ تیره (فوتر) یا روشن ثابت (پنل) */
+  variant?: "default" | "onDark" | "onLight";
 }) {
   const onDark = variant === "onDark";
+  const onLight = variant === "onLight";
 
   return (
     <Link
@@ -28,7 +29,7 @@ export function Logo({
             : cn(
                 "bg-linear-to-br from-ink via-[#1e1a14] to-[#12100d] text-gold",
                 "shadow-[0_8px_28px_-10px_rgba(196,163,90,0.45)] ring-1 ring-gold/25 group-hover:ring-gold/45",
-                "dark:from-gold dark:via-[#d4b76a] dark:to-[#a8873f] dark:text-ink dark:ring-ink/15",
+                !onLight && "dark:from-gold dark:via-[#d4b76a] dark:to-[#a8873f] dark:text-ink dark:ring-ink/15",
               ),
         )}
       >
@@ -50,7 +51,7 @@ export function Logo({
         <span
           className={cn(
             "heading-display block font-display text-[1.7rem] tracking-wide",
-            onDark && "text-ivory",
+            onDark ? "text-ivory" : onLight && "text-ink",
           )}
         >
           خورشید
