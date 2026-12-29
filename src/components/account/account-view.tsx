@@ -105,12 +105,12 @@ export function AccountView() {
               hint={cartCount ? formatPrice(cartTotal) : "خالی"}
               href="/cart"
             />
-            <StatCard
+            {/* <StatCard
               label="علاقه‌مندی"
               value={formatNumber(wishCount)}
               hint={wishCount ? "محصول ذخیره‌شده" : "هنوز چیزی نیست"}
               href="/wishlist"
-            />
+            /> */}
             <StatCard
               label="تسویه"
               value={cartCount ? "آماده" : "—"}
@@ -134,7 +134,7 @@ export function AccountView() {
               />
             ) : null}
             <ActionCard href="/cart" icon={ShoppingBag} title="سبد خرید" hint="بررسی کالاها و ادامه تسویه" />
-            <ActionCard href="/wishlist" icon={Heart} title="علاقه‌مندی‌ها" hint="محصولاتی که ذخیره کرده‌اید" />
+            {/* <ActionCard href="/wishlist" icon={Heart} title="علاقه‌مندی‌ها" hint="محصولاتی که ذخیره کرده‌اید" /> */}
             <ActionCard href="/products" icon={Sparkles} title="فروشگاه" hint="ادامه خرید از کاتالوگ خورشید" />
             <ActionCard href="/services" icon={Wrench} title="خدمات نصب" hint="ثبت درخواست نصاب برای خریدتان" />
           </div>

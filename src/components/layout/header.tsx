@@ -8,7 +8,7 @@ import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 import { SearchBox } from "./search-box";
 import { CartLink } from "./cart-link";
-import { WishlistLink } from "./wishlist-link";
+// import { WishlistLink } from "./wishlist-link";
 import { AccountLink } from "./account-link";
 import { NAV_LINKS } from "@/lib/constants";
 import { Container } from "@/components/ui/container";
@@ -106,7 +106,7 @@ export function Header({ tree }: HeaderProps) {
           <div className="ms-auto flex items-center gap-2">
             <SearchBox variant="icon" />
             <ThemeToggle />
-            <WishlistLink />
+            {/* <WishlistLink /> */}
             <CartLink />
             <AccountLink />
           </div>
