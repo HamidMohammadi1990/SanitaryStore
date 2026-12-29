@@ -48,7 +48,10 @@ export default async function HomePage() {
               title="پرفروش‌های فروشگاه"
               description="شیرآلات، روشویی و تجهیزات آشپزخانه که بیشتر انتخاب می‌شوند."
             />
-            <Link href="/products" className="hidden text-sm text-gold-deep hover:underline sm:block">
+            <Link
+              href="/products"
+              className="hidden text-sm font-medium text-gold-deep underline-offset-4 hover:underline sm:block"
+            >
               همه محصولات
             </Link>
           </div>

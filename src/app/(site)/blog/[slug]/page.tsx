@@ -19,7 +19,7 @@ import { BlogArticleBody } from "@/components/blog/blog-article-body";
 import { BlogArticleActions } from "@/components/blog/blog-article-actions";
 import { BlogAuthorCard } from "@/components/blog/blog-author-card";
 import { BlogComments } from "@/components/blog/blog-comments";
-import { BlogRelatedSlider } from "@/components/blog/blog-related-slider";
+import { BlogRelatedDeferred } from "@/components/blog/blog-related-deferred";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { breadcrumbTrail } from "@/lib/breadcrumbs";
 import { articleJsonLd, pageMetadata } from "@/lib/seo";
@@ -177,7 +177,7 @@ async function BlogPostDetails({ params }: { params: Promise<{ slug: string }> }
           </aside>
         </div>
 
-        <BlogRelatedSlider posts={related} />
+        <BlogRelatedDeferred posts={related} />
       </Container>
     </article>
   );

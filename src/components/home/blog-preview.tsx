@@ -15,7 +15,10 @@ export function BlogPreview({ posts }: { posts: BlogPost[] }) {
             title="راهنمای انتخاب و نگهداری"
             description="از فینیش شیرآلات تا سایز هود؛ محتوایی که قبل از خرید به کار می‌آید."
           />
-          <Link href="/blog" className="hidden text-sm text-gold-deep hover:underline sm:block">
+          <Link
+            href="/blog"
+            className="hidden text-sm font-medium text-gold-deep underline-offset-4 hover:underline sm:block"
+          >
             همه مطلب‌ها
           </Link>
         </div>

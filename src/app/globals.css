@@ -5,7 +5,8 @@
 @theme inline {
   --color-gold: #c4a35a;
   --color-gold-soft: #e6d3a3;
-  --color-gold-deep: #8d6b2a;
+  /* متن طلایی روی cream/surface — کنتراست ≥ 4.5:1 (قبلاً #8d6b2a ~ 4.1:1) */
+  --color-gold-deep: #5e4818;
   --color-cream: #f6f1e8;
   --color-ivory: #fbf8f2;
   --color-ink: #161310;

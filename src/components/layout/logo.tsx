@@ -60,7 +60,7 @@ export function Logo({
           <span
             className={cn(
               "mt-0.5 block text-[10px] tracking-[0.38em] uppercase",
-              onDark ? "text-gold-soft" : "text-gold-deep dark:text-gold-soft",
+              onDark ? "text-gold-soft" : "font-semibold text-gold-deep dark:text-gold-soft",
             )}
           >
             Khorshid

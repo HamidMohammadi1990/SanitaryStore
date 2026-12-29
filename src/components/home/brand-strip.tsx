@@ -14,7 +14,10 @@ export function BrandStrip({ brands }: { brands: Brand[] }) {
             title="همکاران تجاری خورشید"
             description="شودر، داتیس، کن، سپهر و برندهای مکمل با گارانتی رسمی."
           />
-          <Link href="/brands" className="hidden text-sm text-gold-deep hover:underline sm:block">
+          <Link
+            href="/brands"
+            className="hidden text-sm font-medium text-gold-deep underline-offset-4 hover:underline sm:block"
+          >
             همه برندها
           </Link>
         </div>

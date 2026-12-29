@@ -1,13 +1,37 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { ClipboardList, FileText, MessageCircle } from "lucide-react";
 import type { Product, ProductReview } from "@/models/product";
 import { ProductDescription } from "@/components/product/product-description";
-import { ProductReviewsCarousel } from "@/components/product/product-reviews-carousel";
-import { ProductReviewForm } from "@/components/product/product-review-form";
+import { Bone } from "@/components/ui/page-skeleton";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
+
+const ProductReviewsCarousel = dynamic(
+  () =>
+    import("@/components/product/product-reviews-carousel").then((mod) => ({
+      default: mod.ProductReviewsCarousel,
+    })),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="space-y-4" aria-hidden>
+        <Bone className="h-36 w-full" />
+        <Bone className="h-36 w-full" />
+      </div>
+    ),
+  },
+);
+
+const ProductReviewForm = dynamic(
+  () =>
+    import("@/components/product/product-review-form").then((mod) => ({
+      default: mod.ProductReviewForm,
+    })),
+  { ssr: false },
+);
 
 type TabId = "specs" | "description" | "reviews";
 
@@ -94,7 +118,7 @@ export function ProductDetailTabs({
               averageRating={product.rating}
               reviewCount={product.reviewCount}
             />
-            <ProductReviewForm productId={product.id} />
+            {reviews.length ? <ProductReviewForm productId={product.id} /> : null}
           </div>
         ) : null}
       </div>

@@ -1,7 +1,7 @@
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/cn";
 
-function Bone({ className }: { className?: string }) {
+export function Bone({ className }: { className?: string }) {
   return (
     <div
       className={cn("skeleton-shimmer rounded-2xl bg-[var(--surface-2)]", className)}
@@ -138,6 +138,50 @@ export function WishlistPageSkeleton() {
       <span className="sr-only">در حال بارگذاری علاقه‌مندی‌ها…</span>
       <Bone className="mb-8 h-[5.5rem] rounded-[1.5rem] sm:h-24" />
       <ProductGridSkeleton count={4} />
+    </div>
+  );
+}
+
+export function ProductTabsSkeleton() {
+  return (
+    <div className="mt-14 space-y-5 sm:mt-16" role="status" aria-live="polite" aria-busy="true">
+      <span className="sr-only">در حال بارگذاری جزئیات محصول…</span>
+      <Bone className="h-11 w-full max-w-lg" />
+      <div className="space-y-3 pt-2">
+        <Bone className="h-4 w-full" />
+        <Bone className="h-4 w-[92%]" />
+        <Bone className="h-4 w-[84%]" />
+        <Bone className="h-4 w-[76%]" />
+      </div>
+    </div>
+  );
+}
+
+export function ProductRelatedSkeleton() {
+  return (
+    <div
+      className="mt-16 border-t border-[var(--line)] pt-10 sm:mt-20"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <span className="sr-only">در حال بارگذاری محصولات مرتبط…</span>
+      <div className="mx-auto mb-8 max-w-2xl space-y-3 text-center">
+        <Bone className="mx-auto size-12 rounded-2xl" />
+        <Bone className="mx-auto h-8 w-48" />
+        <Bone className="mx-auto h-4 w-full max-w-md" />
+      </div>
+      <div className="flex gap-4 overflow-hidden">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="soft-card w-[16.5rem] shrink-0 overflow-hidden">
+            <Bone className="aspect-[4/5] w-full rounded-none" />
+            <div className="space-y-2 p-4">
+              <Bone className="h-3 w-16" />
+              <Bone className="h-4 w-full" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

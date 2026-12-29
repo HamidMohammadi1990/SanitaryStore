@@ -1,14 +1,27 @@
 "use client";
 
 import type { ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { Header } from "./header";
-import { ScrollToTop } from "@/components/ui/scroll-to-top";
-import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
-import { PwaInstallBanner } from "@/components/pwa/pwa-install-banner";
 import { isAdminPath, isAuthPath } from "@/lib/auth-paths";
 import type { Category } from "@/models";
+
+const ScrollToTop = dynamic(
+  () => import("@/components/ui/scroll-to-top").then((mod) => ({ default: mod.ScrollToTop })),
+  { ssr: false },
+);
+
+const MobileTabBar = dynamic(
+  () => import("@/components/layout/mobile-tab-bar").then((mod) => ({ default: mod.MobileTabBar })),
+  { ssr: false },
+);
+
+const PwaInstallBanner = dynamic(
+  () => import("@/components/pwa/pwa-install-banner").then((mod) => ({ default: mod.PwaInstallBanner })),
+  { ssr: false },
+);
 
 export function SiteFrame({
   tree,
@@ -20,7 +33,6 @@ export function SiteFrame({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-
   if (isAdminPath(pathname)) {
     return <>{children}</>;
   }
@@ -39,6 +51,7 @@ export function SiteFrame({
 
 function SiteRouteChrome({ footer }: { footer: ReactNode }) {
   const pathname = usePathname();
+
   if (isAuthPath(pathname)) return null;
 
   return (

@@ -35,18 +35,25 @@ function HeroSliderControls({
   return (
     <div className={cn("flex w-full items-center justify-between gap-4", className)}>
       {showDots ? (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1" role="tablist" aria-label="اسلایدها">
           {heroSlides.map((_, i) => (
             <button
               key={i}
               type="button"
+              role="tab"
+              aria-selected={i === index}
               onClick={() => onGoTo(i)}
-              className={cn(
-                "h-1.5 rounded-full transition-all",
-                i === index ? "w-8 bg-gold-soft" : "w-1.5 bg-white/40",
-              )}
+              className="grid size-11 shrink-0 place-items-center rounded-full"
               aria-label={`اسلاید ${i + 1}`}
-            />
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "block h-1.5 rounded-full transition-all",
+                  i === index ? "w-8 bg-gold-soft" : "w-1.5 bg-white/40",
+                )}
+              />
+            </button>
           ))}
         </div>
       ) : (

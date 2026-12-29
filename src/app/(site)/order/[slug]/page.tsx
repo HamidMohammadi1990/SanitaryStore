@@ -3,8 +3,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductInfoPanel } from "@/components/product/product-info-panel";
-import { ProductDetailTabs } from "@/components/product/product-detail-tabs";
-import { ProductRelatedCarousel } from "@/components/product/product-related-carousel";
+import { ProductOrderSections } from "@/components/product/product-order-sections";
 import {
   getProductBySlug,
   getRelatedProducts,
@@ -92,8 +91,7 @@ async function ProductDetails({
           <ProductInfoPanel product={product} />
         </section>
 
-        <ProductDetailTabs product={product} reviews={reviews} />
-        <ProductRelatedCarousel products={related} />
+        <ProductOrderSections product={product} reviews={reviews} related={related} />
       </Container>
     </div>
   );

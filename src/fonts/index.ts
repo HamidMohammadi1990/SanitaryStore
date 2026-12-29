@@ -1,28 +1,9 @@
 import localFont from "next/font/local";
 
+/** یک فایل متغیر به‌جای ۴ فایل جدا → زنجیرهٔ critical کوتاه‌تر در Lighthouse */
 export const vazirmatn = localFont({
-  src: [
-    {
-      path: "./vazirmatn/Vazirmatn-Regular.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "./vazirmatn/Vazirmatn-Medium.woff2",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "./vazirmatn/Vazirmatn-SemiBold.woff2",
-      weight: "600",
-      style: "normal",
-    },
-    {
-      path: "./vazirmatn/Vazirmatn-Bold.woff2",
-      weight: "700",
-      style: "normal",
-    },
-  ],
+  src: "./vazirmatn/Vazirmatn-Variable.woff2",
+  weight: "100 900",
   variable: "--font-vazirmatn",
   display: "swap",
   fallback: ["Tahoma", "sans-serif"],

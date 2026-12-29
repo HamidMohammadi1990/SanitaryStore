@@ -1,3 +1,16 @@
-npm run build
-npx next start -p 3001
-npm start
+# بعد از تغییرات مهم یا اگر ظاهر سایت بدون استایل بود:
+# اول همهٔ next/node قدیمی را ببندید (ترمینال dev یا Task Manager)، بعد:
+
+npm run clean
+npm run dev
+# یا برای تست production:
+# npm run build && npm start
+# یا پورت دیگر:
+# npx next start -p 3001
+
+# توسعه روزانه (همان bundler پروDUCTION = webpack):
+npm run clean
+npm run dev
+
+# Turbopack (فقط اگر عمداً می‌خواهید؛ ممکن است با بیلد webpack تداخل داشته باشد):
+# npm run dev:turbo
