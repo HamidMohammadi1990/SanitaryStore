@@ -1,28 +1,18 @@
 "use client";
 
-import { BadgeCheck } from "lucide-react";
+import { useState } from "react";
+import { List } from "lucide-react";
 import type { ProductReview } from "@/models/product";
 import { Rating } from "@/components/ui/rating";
+import { ProductReviewCard } from "@/components/product/product-review-card";
 import { CarouselShell } from "@/components/product/carousel-shell";
 import { useCarouselOffset } from "@/hooks/use-carousel-offset";
+import { ScrollDialog } from "@/components/ui/scroll-dialog";
 import { formatNumber } from "@/lib/format";
 import { useProductReviewsStore } from "@/store/product-reviews.store";
 import { useHydrated } from "@/hooks/use-hydrated";
 
 const EMPTY_REVIEWS: ProductReview[] = [];
-
-function formatReviewDate(iso: string) {
-  return new Intl.DateTimeFormat("fa-IR", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(new Date(iso));
-}
-
-function initials(name: string) {
-  const parts = name.replace(/[.\u200c]/g, " ").trim().split(/\s+/);
-  return (parts[0]?.[0] ?? "ک") + (parts[1]?.[0] ?? "");
-}
 
 function ratingBars(reviews: ProductReview[]) {
   const counts = [5, 4, 3, 2, 1].map((star) => ({
@@ -44,11 +34,24 @@ export function ProductReviewsCarousel({
   averageRating: number;
   reviewCount: number;
 }) {
+  const [allOpen, setAllOpen] = useState(false);
   const hydrated = useHydrated();
   const local = useProductReviewsStore((state) => state.byProductId[productId]) ?? EMPTY_REVIEWS;
   const all = hydrated ? [...local, ...reviews] : reviews;
-  const { viewportRef, itemRef, stepPx, offset, canPrev, canNext, shift, page, pageCount } =
-    useCarouselOffset(all.length, 1);
+  const {
+    viewportRef,
+    itemRef,
+    slideWidth,
+    canPrev,
+    canNext,
+    shift,
+    page,
+    pageCount,
+    trackTransform,
+    isDragging,
+    viewportHandlers,
+    onClickCaptureGuard,
+  } = useCarouselOffset(all.length, 1, { fullWidthBelowPx: 640 });
   const bars = ratingBars(all);
   const totalCount = reviewCount + (hydrated ? local.length : 0);
 
@@ -81,50 +84,60 @@ export function ProductReviewsCarousel({
         </ul>
       </div>
 
-      <CarouselShell
-        viewportRef={viewportRef}
-        canPrev={canPrev}
-        canNext={canNext}
-        onPrev={() => shift("prev")}
-        onNext={() => shift("next")}
-        page={page}
-        pageCount={pageCount}
-        trackStyle={{
-          transform: `translate3d(${offset * stepPx}px, 0, 0)`,
-          transition: "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
-        }}
-      >
-        {all.map((review, index) => (
-          <article
-            key={review.id}
-            ref={index === 0 ? itemRef : undefined}
-            className="product-review w-[min(88vw,21rem)] shrink-0 sm:w-[21rem]"
-          >
-            <header className="product-review__head">
-              <span className="product-review__avatar" aria-hidden>
-                {initials(review.authorName)}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-semibold">{review.authorName}</p>
-                  {review.verifiedPurchase ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-gold-deep dark:text-gold-soft">
-                      <BadgeCheck className="size-3.5" aria-hidden />
-                      خرید تأییدشده
-                    </span>
-                  ) : null}
-                </div>
-                <p className="mt-0.5 text-xs text-[var(--muted)]">{formatReviewDate(review.createdAt)}</p>
-              </div>
-            </header>
-            <div className="mt-3">
-              <Rating value={review.rating} />
+      <div className="space-y-4">
+        <CarouselShell
+          viewportRef={viewportRef}
+          canPrev={canPrev}
+          canNext={canNext}
+          onPrev={() => shift("prev")}
+          onNext={() => shift("next")}
+          page={page}
+          pageCount={pageCount}
+          viewportHandlers={viewportHandlers}
+          trackClassName={isDragging ? "transition-none!" : undefined}
+          trackStyle={{
+            transform: trackTransform,
+            transition: isDragging ? undefined : "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+        >
+          {all.map((review, index) => (
+            <div
+              key={review.id}
+              ref={index === 0 ? itemRef : undefined}
+              className="shrink-0"
+              style={slideWidth ? { width: slideWidth } : { width: "min(88vw, 21rem)" }}
+              onClickCapture={onClickCaptureGuard}
+            >
+              <ProductReviewCard review={review} layout="carousel" className="h-full w-full min-w-0" />
             </div>
-            <h3 className="mt-3 text-[0.95rem] font-semibold leading-snug">{review.title}</h3>
-            <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{review.body}</p>
-          </article>
+          ))}
+        </CarouselShell>
+
+        <div className="flex justify-center sm:justify-end">
+          <button
+            type="button"
+            onClick={() => setAllOpen(true)}
+            className="inline-flex touch-manipulation items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium transition-colors hover:border-gold/40"
+          >
+            <List className="size-4 text-gold-deep dark:text-gold-soft" aria-hidden />
+            مشاهدهٔ همه نظرات
+            <span className="text-xs text-[var(--muted)]">({formatNumber(all.length)})</span>
+          </button>
+        </div>
+      </div>
+
+      <ScrollDialog
+        open={allOpen}
+        onClose={() => setAllOpen(false)}
+        title="همهٔ نظرات خریداران"
+        subtitle={`${formatNumber(all.length)} نظر در این فهرست`}
+        className="sm:max-w-2xl"
+        bodyClassName="space-y-3"
+      >
+        {all.map((review) => (
+          <ProductReviewCard key={review.id} review={review} layout="list" />
         ))}
-      </CarouselShell>
+      </ScrollDialog>
     </div>
   );
 }

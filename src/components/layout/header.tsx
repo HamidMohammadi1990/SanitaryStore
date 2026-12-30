@@ -3,8 +3,9 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ChevronDown, Menu } from "lucide-react";
-import { Suspense, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "./logo";
+import { MobileNav } from "./mobile-nav";
 import { ThemeToggle } from "./theme-toggle";
 import { SearchBox } from "./search-box";
 import { CartLink } from "./cart-link";
@@ -13,11 +14,6 @@ import { NAV_LINKS } from "@/lib/constants";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/cn";
 import type { Category } from "@/models";
-
-const MobileNav = dynamic(
-  () => import("./mobile-nav").then((mod) => ({ default: mod.MobileNav })),
-  { ssr: false },
-);
 
 const CategoryMegaMenu = dynamic(
   () =>
@@ -33,8 +29,19 @@ interface HeaderProps {
 
 export function Header({ tree }: HeaderProps) {
   const [open, setOpen] = useState(false);
+  const [mobileNavMounted, setMobileNavMounted] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches,
+  );
   const [mega, setMega] = useState(false);
   const megaCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const isMobile = window.matchMedia("(max-width: 1023px)");
+    const sync = () => setMobileNavMounted(isMobile.matches);
+    sync();
+    isMobile.addEventListener("change", sync);
+    return () => isMobile.removeEventListener("change", sync);
+  }, []);
 
   function openMega() {
     if (megaCloseTimer.current) {
@@ -58,9 +65,10 @@ export function Header({ tree }: HeaderProps) {
         <Container className="flex h-[4.25rem] min-w-0 items-center gap-2 sm:gap-4 lg:h-20">
           <button
             type="button"
-            className="grid size-10 place-items-center rounded-2xl border border-[var(--line)] bg-[var(--surface)] lg:hidden"
+            className="grid size-10 touch-manipulation place-items-center rounded-2xl border border-[var(--line)] bg-[var(--surface)] active:scale-[0.97] lg:hidden"
             onClick={() => setOpen(true)}
             aria-label="منو"
+            aria-expanded={open}
           >
             <Menu className="size-4" />
           </button>
@@ -123,11 +131,7 @@ export function Header({ tree }: HeaderProps) {
         ) : null}
       </div>
 
-      {open ? (
-        <Suspense fallback={null}>
-          <MobileNav open onClose={() => setOpen(false)} />
-        </Suspense>
-      ) : null}
+      {mobileNavMounted ? <MobileNav open={open} onClose={() => setOpen(false)} /> : null}
     </header>
   );
 }

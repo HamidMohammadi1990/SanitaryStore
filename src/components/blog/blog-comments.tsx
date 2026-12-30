@@ -1,10 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ThumbsUp } from "lucide-react";
 import type { BlogComment } from "@/models";
-import { formatDate } from "@/lib/format";
-import { cn } from "@/lib/cn";
+import { BlogCommentsCarousel } from "@/components/blog/blog-comments-carousel";
 
 export function BlogComments({ initialComments }: { initialComments: BlogComment[] }) {
   const [comments, setComments] = useState(initialComments);
@@ -68,35 +66,7 @@ export function BlogComments({ initialComments }: { initialComments: BlogComment
         <p className="text-[11px] text-[var(--muted)]">نظرات پس از بررسی کوتاه تحریریه منتشر می‌شوند.</p>
       </form>
 
-      <ul className="space-y-3">
-        {comments.map((comment) => (
-          <li key={comment.id}>
-            <article
-              className={cn(
-                "rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5",
-                comment.author === "تیم خورشید" && "border-gold/25 bg-gold/[0.06]",
-              )}
-            >
-              <header className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-semibold">{comment.author}</p>
-                <time className="text-xs text-[var(--muted)]" dateTime={comment.createdAt}>
-                  {formatDate(comment.createdAt)}
-                </time>
-              </header>
-              <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{comment.body}</p>
-              {comment.helpful ? (
-                <p className="mt-3 inline-flex items-center gap-1 text-[11px] text-[var(--muted)]">
-                  <ThumbsUp className="size-3.5" aria-hidden />
-                  {comment.helpful} نفر مفید دانستند
-                </p>
-              ) : null}
-            </article>
-          </li>
-        ))}
-      </ul>
-      {!comments.length ? (
-        <p className="text-sm text-[var(--muted)]">هنوز نظری ثبت نشده — اولین نفر باشید.</p>
-      ) : null}
+      <BlogCommentsCarousel comments={comments} />
     </section>
   );
 }

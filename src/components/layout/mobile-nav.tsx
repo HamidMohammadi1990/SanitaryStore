@@ -52,14 +52,11 @@ export function MobileNav({
   onClose: () => void;
 }) {
   const pathname = usePathname();
-  const [mounted, setMounted] = useState(false);
   const hydrated = useHydrated();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const router = useRouter();
   const [logoutConfirm, setLogoutConfirm] = useState(false);
-
-  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!open) setLogoutConfirm(false);
@@ -91,8 +88,6 @@ export function MobileNav({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose, logoutConfirm]);
 
-  if (!mounted || !open) return null;
-
   function confirmLogout() {
     logout();
     setLogoutConfirm(false);
@@ -101,17 +96,24 @@ export function MobileNav({
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[70] overflow-hidden overscroll-none lg:hidden" role="presentation">
+    <div
+      className={cn("mobile-nav-root fixed inset-0 z-[70] overflow-hidden overscroll-none lg:hidden", open && "is-open")}
+      role="presentation"
+      inert={!open}
+      aria-hidden={!open}
+    >
       <button
         type="button"
         aria-label="بستن منو"
-        className="mobile-nav-backdrop absolute inset-0 bg-ink/55 backdrop-blur-md"
+        tabIndex={open ? 0 : -1}
+        className="mobile-nav-backdrop absolute inset-0 bg-ink/62"
         onClick={onClose}
       />
       <nav
         role="dialog"
         aria-modal="true"
         aria-label="منوی اصلی"
+        aria-hidden={!open}
         className="mobile-nav-panel absolute top-0 bottom-0 right-0 flex w-[min(100vw,21.5rem)] max-w-full flex-col overflow-hidden rounded-s-[1.75rem] border-s border-[var(--line)] bg-[var(--background)] shadow-[-12px_0_48px_-16px_rgba(22,19,16,0.35)]"
       >
         <div className="relative shrink-0 border-b border-[var(--line)] px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
@@ -125,7 +127,7 @@ export function MobileNav({
               type="button"
               onClick={onClose}
               aria-label="بستن"
-              className="grid size-10 place-items-center rounded-2xl border border-[var(--line)] bg-[var(--surface)]/80 backdrop-blur-sm transition hover:border-gold/40"
+              className="grid size-10 touch-manipulation place-items-center rounded-2xl border border-[var(--line)] bg-[var(--surface)]/80 transition active:scale-[0.96] hover:border-gold/40"
             >
               <X className="size-5" />
             </button>
@@ -141,12 +143,13 @@ export function MobileNav({
               const Icon = NAV_ICONS[link.href] ?? LayoutGrid;
               const active = isNavActive(pathname, link.href);
               return (
-                <li key={link.href} className="mobile-nav-item">
+                <li key={link.href}>
                   <Link
                     href={link.href}
                     onClick={onClose}
+                    tabIndex={open ? undefined : -1}
                     className={cn(
-                      "group flex items-center gap-3 rounded-2xl border px-3 py-3 transition",
+                      "group flex items-center gap-3 rounded-2xl border px-3 py-3",
                       active
                         ? "mobile-nav-link--active border-gold/35 bg-gold/10"
                         : "border-transparent bg-[var(--surface)]/60 hover:border-[var(--line)] hover:bg-[var(--surface-2)]",
@@ -154,7 +157,7 @@ export function MobileNav({
                   >
                     <span
                       className={cn(
-                        "grid size-10 shrink-0 place-items-center rounded-xl transition",
+                        "grid size-10 shrink-0 place-items-center rounded-xl transition-colors",
                         active
                           ? "bg-gold text-ink shadow-[0_6px_16px_-8px_rgba(196,163,90,0.65)]"
                           : "bg-[var(--surface-2)] text-gold-deep group-hover:bg-gold/15 dark:text-gold-soft",
@@ -165,7 +168,7 @@ export function MobileNav({
                     <span className="min-w-0 flex-1 text-sm font-medium">{link.label}</span>
                     <ArrowLeft
                       className={cn(
-                        "size-4 shrink-0 transition group-hover:-translate-x-0.5",
+                        "size-4 shrink-0 transition-transform group-hover:-translate-x-0.5",
                         active ? "text-gold-deep dark:text-gold-soft" : "text-[var(--muted)]",
                       )}
                       aria-hidden
@@ -183,7 +186,8 @@ export function MobileNav({
               <Link
                 href="/account"
                 onClick={onClose}
-                className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-3.5 transition hover:border-gold/35"
+                tabIndex={open ? undefined : -1}
+                className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-3.5 transition-colors hover:border-gold/35"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-gold-deep dark:text-gold-soft">
                   <LogIn className="size-[1.125rem]" aria-hidden />
@@ -193,7 +197,8 @@ export function MobileNav({
               <button
                 type="button"
                 onClick={() => setLogoutConfirm(true)}
-                className="mt-2 flex w-full items-center gap-3 rounded-2xl border border-dashed border-[var(--line)] px-3 py-3.5 text-sm font-medium text-[var(--muted)] transition hover:border-gold/35"
+                tabIndex={open ? 0 : -1}
+                className="mt-2 flex w-full items-center gap-3 rounded-2xl border border-dashed border-[var(--line)] px-3 py-3.5 text-sm font-medium text-[var(--muted)] transition-colors hover:border-gold/35"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)]">
                   <LogOut className="size-[1.125rem]" aria-hidden />
@@ -206,7 +211,8 @@ export function MobileNav({
               <Link
                 href="/login"
                 onClick={onClose}
-                className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-3 transition hover:border-gold/35"
+                tabIndex={open ? undefined : -1}
+                className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-3 transition-colors hover:border-gold/35"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-gold-deep dark:text-gold-soft">
                   <LogIn className="size-[1.125rem]" aria-hidden />
@@ -216,7 +222,8 @@ export function MobileNav({
               <Link
                 href="/register"
                 onClick={onClose}
-                className="mt-2 flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-3 transition hover:border-gold/35"
+                tabIndex={open ? undefined : -1}
+                className="mt-2 flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-3 transition-colors hover:border-gold/35"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-gold-deep dark:text-gold-soft">
                   <UserPlus className="size-[1.125rem]" aria-hidden />
@@ -229,6 +236,7 @@ export function MobileNav({
           <p className="mobile-nav-section-label mb-2 mt-6 px-1">تماس و پشتیبانی</p>
           <a
             href={`tel:${SITE.phoneRaw}`}
+            tabIndex={open ? 0 : -1}
             className="flex items-center gap-3 rounded-2xl border border-gold/25 bg-linear-to-br from-gold/18 via-gold/8 to-transparent px-4 py-3.5 transition active:scale-[0.99]"
           >
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gold text-ink shadow-[0_8px_20px_-10px_rgba(196,163,90,0.8)]">
@@ -241,6 +249,7 @@ export function MobileNav({
           </a>
           <a
             href={`mailto:${SITE.email}`}
+            tabIndex={open ? 0 : -1}
             className="mt-2 flex items-center gap-3 rounded-2xl border border-[var(--line)] px-4 py-3.5 transition active:scale-[0.99]"
           >
             <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)]">
@@ -259,7 +268,7 @@ export function MobileNav({
         <div className="absolute inset-0 z-[80] flex items-center justify-center p-4" role="presentation">
           <button
             type="button"
-            className="absolute inset-0 bg-ink/80 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-ink/80"
             aria-label="بستن"
             onClick={() => setLogoutConfirm(false)}
           />
