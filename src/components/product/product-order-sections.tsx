@@ -1,25 +1,8 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import type { Product, ProductReview } from "@/models/product";
-import { LazyInView } from "@/components/ui/lazy-in-view";
-import { ProductRelatedSkeleton, ProductTabsSkeleton } from "@/components/ui/page-skeleton";
-
-const ProductDetailTabs = dynamic(
-  () =>
-    import("@/components/product/product-detail-tabs").then((mod) => ({
-      default: mod.ProductDetailTabs,
-    })),
-  { ssr: false, loading: () => <ProductTabsSkeleton /> },
-);
-
-const ProductRelatedCarousel = dynamic(
-  () =>
-    import("@/components/product/product-related-carousel").then((mod) => ({
-      default: mod.ProductRelatedCarousel,
-    })),
-  { ssr: false, loading: () => <ProductRelatedSkeleton /> },
-);
+import { ProductDetailTabs } from "@/components/product/product-detail-tabs";
+import { ProductRelatedCarousel } from "@/components/product/product-related-carousel";
 
 export function ProductOrderSections({
   product,
@@ -32,12 +15,8 @@ export function ProductOrderSections({
 }) {
   return (
     <>
-      <LazyInView fallback={<ProductTabsSkeleton />} minHeight="18rem">
-        <ProductDetailTabs product={product} reviews={reviews} />
-      </LazyInView>
-      <LazyInView fallback={<ProductRelatedSkeleton />} minHeight="14rem" rootMargin="360px">
-        <ProductRelatedCarousel products={related} />
-      </LazyInView>
+      <ProductDetailTabs product={product} reviews={reviews} />
+      <ProductRelatedCarousel products={related} />
     </>
   );
 }

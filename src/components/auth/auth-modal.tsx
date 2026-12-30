@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { LoginForm } from "./login-form";
 import { RegisterForm } from "./register-form";
 import { Logo } from "@/components/layout/logo";
+import { useDialogOpen } from "@/hooks/use-dialog-open";
 
 export function AuthModal({
   open,
@@ -16,40 +17,21 @@ export function AuthModal({
   onClose: () => void;
   reason?: string;
 }) {
-  const [mounted, setMounted] = useState(false);
   const [tab, setTab] = useState<"login" | "register">("login");
 
-  useEffect(() => setMounted(true), []);
+  useDialogOpen(open, onClose);
 
   useEffect(() => {
     if (open) setTab("login");
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!mounted || !open) return null;
+  if (!open) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-[120] flex items-end justify-center p-0 sm:items-center sm:p-6">
       <button
         type="button"
-        className="absolute inset-0 bg-ink/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-ink/72"
         aria-label="بستن ورود"
         onClick={onClose}
       />

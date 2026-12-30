@@ -1,16 +1,10 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
 import { SearchQueryInput } from "./search-query-input";
-import { SearchModalSkeleton } from "./search-modal-skeleton";
+import { SearchModal } from "./search-modal";
 import { cn } from "@/lib/cn";
-
-const SearchModal = dynamic(
-  () => import("./search-modal").then((mod) => ({ default: mod.SearchModal })),
-  { ssr: false, loading: () => <SearchModalSkeleton /> },
-);
 
 export function SearchBox({
   className = "",
@@ -23,10 +17,12 @@ export function SearchBox({
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [modalMounted, setModalMounted] = useState(false);
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
 
   function openModal() {
+    setModalMounted(true);
     setOpen(true);
   }
 
@@ -41,7 +37,7 @@ export function SearchBox({
         <button
           type="button"
           className={cn(
-            "relative grid size-10 place-items-center rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] transition-colors hover:border-gold",
+            "relative grid size-10 touch-manipulation place-items-center rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] transition-colors hover:border-gold",
             className,
           )}
           aria-label="جستجو"
@@ -69,9 +65,9 @@ export function SearchBox({
           />
         </form>
       )}
-      {open ? (
+      {modalMounted ? (
         <SearchModal
-          open
+          open={open}
           query={query}
           onQueryChange={setQuery}
           onClose={() => setOpen(false)}

@@ -61,7 +61,7 @@ export function MobileTabBar() {
                 <Link
                   href={tab.href}
                   className={cn(
-                    "mobile-tab-item relative flex flex-col items-center justify-center gap-0.5 rounded-[1.15rem] px-1 py-2 transition-all duration-300 active:scale-[0.94]",
+                    "mobile-tab-item relative flex flex-col items-center justify-center gap-0.5 rounded-[1.15rem] px-1 py-2 transition-colors duration-150 active:scale-[0.96]",
                     active ? "mobile-tab-item--active" : "text-[var(--muted)]",
                   )}
                 >
@@ -71,7 +71,7 @@ export function MobileTabBar() {
                   <span className="relative flex size-8 items-center justify-center">
                     <Icon
                       className={cn(
-                        "relative z-[1] size-[1.35rem] transition-all duration-300",
+                        "relative z-[1] size-[1.35rem] transition-transform duration-150",
                         active && "scale-105 text-gold-deep dark:text-gold-soft",
                       )}
                       strokeWidth={active ? 2.35 : 1.85}

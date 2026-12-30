@@ -59,7 +59,7 @@ export function BranchDetailModal({
 
   return createPortal(
     <div className="fixed inset-0 z-[80] flex items-end justify-center lg:items-center lg:p-8">
-      <button type="button" className="absolute inset-0 bg-ink/70 backdrop-blur-sm" aria-label="بستن" onClick={onClose} />
+      <button type="button" className="absolute inset-0 bg-ink/72" aria-label="بستن" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"

@@ -1,7 +1,8 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useDialogOpen } from "@/hooks/use-dialog-open";
 import Link from "next/link";
 import { FolderTree, Layers, Package, X } from "lucide-react";
 import { AppImage } from "@/components/media/app-image";
@@ -23,7 +24,6 @@ export function SearchModal({
   onClose: () => void;
   onNavigate?: () => void;
 }) {
-  const [mounted, setMounted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const deferredQuery = useDeferredValue(query);
   const isSearching = query.trim() !== deferredQuery.trim();
@@ -31,25 +31,7 @@ export function SearchModal({
   const total =
     result.categories.length + result.subcategories.length + result.products.length;
 
-  useEffect(() => setMounted(true), []);
-
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  useDialogOpen(open, onClose);
 
   useEffect(() => {
     if (!open) return;
@@ -60,7 +42,7 @@ export function SearchModal({
     el.setSelectionRange(end, end);
   }, [open]);
 
-  if (!mounted || !open) return null;
+  if (!open) return null;
 
   function go() {
     onClose();
@@ -71,7 +53,7 @@ export function SearchModal({
     <div className="fixed inset-0 z-[130] flex items-start justify-center p-0 sm:items-center sm:p-6">
       <button
         type="button"
-        className="search-modal-backdrop absolute inset-0 bg-ink/70 backdrop-blur-sm"
+        className="search-modal-backdrop absolute inset-0 bg-ink/72"
         aria-label="بستن جستجو"
         onClick={onClose}
       />

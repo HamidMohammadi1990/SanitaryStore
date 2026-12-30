@@ -22,13 +22,10 @@ export function ImageLightbox({
   onIndexChange?: (index: number) => void;
   alt: string;
 }) {
-  const [mounted, setMounted] = useState(false);
   const [activeIndex, setActiveIndex] = useState(index);
   const closeRef = useRef<HTMLButtonElement>(null);
   const multi = images.length > 1;
   const src = images[activeIndex] ?? images[0];
-
-  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (open) setActiveIndex(index);
@@ -66,13 +63,13 @@ export function ImageLightbox({
     return () => window.removeEventListener("keydown", onKey);
   }, [go, multi, onClose, open]);
 
-  if (!mounted || !open || !src) return null;
+  if (!open || !src) return null;
 
   return createPortal(
     <div className="image-lightbox fixed inset-0 z-[140] flex flex-col">
       <button
         type="button"
-        className="absolute inset-0 bg-ink/85 backdrop-blur-md"
+        className="absolute inset-0 bg-ink/88"
         aria-label="بستن بزرگ‌نمایی"
         onClick={onClose}
       />

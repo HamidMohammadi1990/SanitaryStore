@@ -9,6 +9,8 @@ import { useCarouselOffset } from "@/hooks/use-carousel-offset";
 import { ScrollDialog } from "@/components/ui/scroll-dialog";
 import { formatNumber } from "@/lib/format";
 
+const ALL_COMMENTS_MIN = 10;
+
 export function BlogCommentsCarousel({ comments }: { comments: BlogComment[] }) {
   const [allOpen, setAllOpen] = useState(false);
   const {
@@ -64,29 +66,33 @@ export function BlogCommentsCarousel({ comments }: { comments: BlogComment[] }) 
         ))}
       </CarouselShell>
 
-      <div className="flex justify-center sm:justify-end">
-        <button
-          type="button"
-          onClick={() => setAllOpen(true)}
-          className="inline-flex touch-manipulation items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium transition-colors hover:border-gold/40"
-        >
-          <List className="size-4 text-gold-deep dark:text-gold-soft" aria-hidden />
-          مشاهدهٔ همه نظرات
-          <span className="text-xs text-[var(--muted)]">({formatNumber(comments.length)})</span>
-        </button>
-      </div>
+      {comments.length >= ALL_COMMENTS_MIN ? (
+        <>
+          <div className="flex justify-center sm:justify-end">
+            <button
+              type="button"
+              onClick={() => setAllOpen(true)}
+              className="inline-flex touch-manipulation items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium transition-colors hover:border-gold/40"
+            >
+              <List className="size-4 text-gold-deep dark:text-gold-soft" aria-hidden />
+              مشاهدهٔ همه نظرات
+              <span className="text-xs text-[var(--muted)]">({formatNumber(comments.length)})</span>
+            </button>
+          </div>
 
-      <ScrollDialog
-        open={allOpen}
-        onClose={() => setAllOpen(false)}
-        title="همهٔ نظرات"
-        subtitle={`${formatNumber(comments.length)} نظر از خوانندگان`}
-        bodyClassName="space-y-3"
-      >
-        {comments.map((comment) => (
-          <BlogCommentCard key={comment.id} comment={comment} layout="list" />
-        ))}
-      </ScrollDialog>
+          <ScrollDialog
+            open={allOpen}
+            onClose={() => setAllOpen(false)}
+            title="همهٔ نظرات"
+            subtitle={`${formatNumber(comments.length)} نظر از خوانندگان`}
+            bodyClassName="space-y-3"
+          >
+            {comments.map((comment) => (
+              <BlogCommentCard key={comment.id} comment={comment} layout="list" />
+            ))}
+          </ScrollDialog>
+        </>
+      ) : null}
     </div>
   );
 }

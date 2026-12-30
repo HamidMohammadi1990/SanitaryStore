@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useDialogOpen } from "@/hooks/use-dialog-open";
 
 export interface BottomSheetProps {
   open: boolean;
@@ -15,36 +16,25 @@ export interface BottomSheetProps {
 }
 
 export function BottomSheet({ open, onClose, title, children, footer, className }: BottomSheetProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  useDialogOpen(open, onClose);
 
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const prevHtml = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = prev;
+      document.documentElement.style.overflow = prevHtml;
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!mounted || !open) return null;
+  if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] lg:hidden" role="presentation">
+    <div className="bottom-sheet-root fixed inset-0 z-[60] lg:hidden is-open" role="presentation">
       <button
         type="button"
         aria-label="بستن پنجره فیلتر"
-        className="bottom-sheet-backdrop absolute inset-0 bg-ink/45 backdrop-blur-[3px]"
+        className="bottom-sheet-backdrop absolute inset-0 bg-ink/55"
         onClick={onClose}
       />
       <div
@@ -52,7 +42,7 @@ export function BottomSheet({ open, onClose, title, children, footer, className 
         aria-modal="true"
         aria-labelledby="bottom-sheet-title"
         className={cn(
-          "bottom-sheet-panel absolute inset-x-0 bottom-0 flex max-h-[min(92dvh,42rem)] flex-col rounded-t-[1.35rem] border border-[var(--line)] bg-[var(--surface)] shadow-[0_-12px 48px_-12px_rgba(22,19,16,0.28)]",
+          "bottom-sheet-panel absolute inset-x-0 bottom-0 flex max-h-[min(92dvh,42rem)] flex-col rounded-t-[1.35rem] border border-[var(--line)] bg-[var(--surface)] shadow-[0_-12px_48px_-12px_rgba(22,19,16,0.28)]",
           className,
         )}
       >
@@ -66,7 +56,7 @@ export function BottomSheet({ open, onClose, title, children, footer, className 
           <button
             type="button"
             onClick={onClose}
-            className="flex size-9 items-center justify-center rounded-full border border-[var(--line)] text-[var(--muted)] transition hover:border-gold hover:text-foreground"
+            className="flex size-9 touch-manipulation items-center justify-center rounded-full border border-[var(--line)] text-[var(--muted)] transition-colors hover:border-gold hover:text-foreground"
             aria-label="بستن"
           >
             <X className="size-4" />

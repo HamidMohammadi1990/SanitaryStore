@@ -13,6 +13,7 @@ import { useProductReviewsStore } from "@/store/product-reviews.store";
 import { useHydrated } from "@/hooks/use-hydrated";
 
 const EMPTY_REVIEWS: ProductReview[] = [];
+const ALL_REVIEWS_MIN = 10;
 
 function ratingBars(reviews: ProductReview[]) {
   const counts = [5, 4, 3, 2, 1].map((star) => ({
@@ -113,31 +114,35 @@ export function ProductReviewsCarousel({
           ))}
         </CarouselShell>
 
-        <div className="flex justify-center sm:justify-end">
-          <button
-            type="button"
-            onClick={() => setAllOpen(true)}
-            className="inline-flex touch-manipulation items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium transition-colors hover:border-gold/40"
-          >
-            <List className="size-4 text-gold-deep dark:text-gold-soft" aria-hidden />
-            مشاهدهٔ همه نظرات
-            <span className="text-xs text-[var(--muted)]">({formatNumber(all.length)})</span>
-          </button>
-        </div>
+        {all.length >= ALL_REVIEWS_MIN ? (
+          <div className="flex justify-center sm:justify-end">
+            <button
+              type="button"
+              onClick={() => setAllOpen(true)}
+              className="inline-flex touch-manipulation items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium transition-colors hover:border-gold/40"
+            >
+              <List className="size-4 text-gold-deep dark:text-gold-soft" aria-hidden />
+              مشاهدهٔ همه نظرات
+              <span className="text-xs text-[var(--muted)]">({formatNumber(all.length)})</span>
+            </button>
+          </div>
+        ) : null}
       </div>
 
-      <ScrollDialog
-        open={allOpen}
-        onClose={() => setAllOpen(false)}
-        title="همهٔ نظرات خریداران"
-        subtitle={`${formatNumber(all.length)} نظر در این فهرست`}
-        className="sm:max-w-2xl"
-        bodyClassName="space-y-3"
-      >
-        {all.map((review) => (
-          <ProductReviewCard key={review.id} review={review} layout="list" />
-        ))}
-      </ScrollDialog>
+      {all.length >= ALL_REVIEWS_MIN ? (
+        <ScrollDialog
+          open={allOpen}
+          onClose={() => setAllOpen(false)}
+          title="همهٔ نظرات خریداران"
+          subtitle={`${formatNumber(all.length)} نظر در این فهرست`}
+          className="sm:max-w-2xl"
+          bodyClassName="space-y-3"
+        >
+          {all.map((review) => (
+            <ProductReviewCard key={review.id} review={review} layout="list" />
+          ))}
+        </ScrollDialog>
+      ) : null}
     </div>
   );
 }

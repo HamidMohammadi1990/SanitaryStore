@@ -5,18 +5,10 @@ import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { Header } from "./header";
+import { MobileTabBar } from "./mobile-tab-bar";
+import { ScrollToTop } from "@/components/ui/scroll-to-top";
 import { isAdminPath, isAuthPath } from "@/lib/auth-paths";
 import type { Category } from "@/models";
-
-const ScrollToTop = dynamic(
-  () => import("@/components/ui/scroll-to-top").then((mod) => ({ default: mod.ScrollToTop })),
-  { ssr: false },
-);
-
-const MobileTabBar = dynamic(
-  () => import("@/components/layout/mobile-tab-bar").then((mod) => ({ default: mod.MobileTabBar })),
-  { ssr: false },
-);
 
 const PwaInstallBanner = dynamic(
   () => import("@/components/pwa/pwa-install-banner").then((mod) => ({ default: mod.PwaInstallBanner })),
