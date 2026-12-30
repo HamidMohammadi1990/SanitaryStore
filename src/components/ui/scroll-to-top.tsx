@@ -28,9 +28,10 @@ export function ScrollToTop() {
       onClick={goTop}
       aria-label="برگشت به بالا"
       className={cn(
-        "fixed bottom-6 left-6 z-50 flex size-12 items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--surface)] text-gold-deep shadow-[var(--shadow-hover)] transition-all duration-300 dark:text-gold-soft",
+        "fixed z-[72] flex size-11 items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--surface)] text-gold-deep shadow-[var(--shadow-hover)] backdrop-blur-sm transition-all duration-300 dark:text-gold-soft",
         "hover:border-gold hover:bg-gold/10 active:scale-95",
-        "max-lg:bottom-[calc(6rem+env(safe-area-inset-bottom))] max-lg:left-4 lg:bottom-6 lg:left-6",
+        "max-lg:bottom-[calc(5.85rem+env(safe-area-inset-bottom))] max-lg:start-4",
+        "lg:bottom-6 lg:start-6 lg:size-12",
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
       )}
     >

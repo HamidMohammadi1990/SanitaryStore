@@ -7,8 +7,20 @@ import { CarouselShell } from "@/components/product/carousel-shell";
 import { useCarouselOffset } from "@/hooks/use-carousel-offset";
 
 export function ProductRelatedCarousel({ products }: { products: Product[] }) {
-  const { viewportRef, itemRef, stepPx, offset, canPrev, canNext, shift, page, pageCount } =
-    useCarouselOffset(products.length, 1);
+  const {
+    viewportRef,
+    itemRef,
+    slideWidth,
+    canPrev,
+    canNext,
+    shift,
+    page,
+    pageCount,
+    trackTransform,
+    isDragging,
+    viewportHandlers,
+    onClickCaptureGuard,
+  } = useCarouselOffset(products.length, 1, { fullWidthBelowPx: 640 });
 
   if (!products.length) return null;
 
@@ -32,16 +44,20 @@ export function ProductRelatedCarousel({ products }: { products: Product[] }) {
         onNext={() => shift("next")}
         page={page}
         pageCount={pageCount}
+        viewportHandlers={viewportHandlers}
+        trackClassName={isDragging ? "transition-none!" : undefined}
         trackStyle={{
-          transform: `translate3d(${offset * stepPx}px, 0, 0)`,
-          transition: "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
+          transform: trackTransform,
+          transition: isDragging ? undefined : "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         {products.map((product, index) => (
           <div
             key={product.id}
             ref={index === 0 ? itemRef : undefined}
-            className="w-[min(82vw,19rem)] shrink-0 sm:w-[19rem]"
+            className="shrink-0 sm:w-[19rem]"
+            style={slideWidth ? { width: slideWidth } : undefined}
+            onClickCapture={onClickCaptureGuard}
           >
             <ProductCard product={product} />
           </div>

@@ -68,7 +68,8 @@ export function AccountLink() {
       <button
         type="button"
         className={cn(
-          "inline-flex max-w-[11rem] items-center gap-2 rounded-2xl border bg-[var(--surface-2)] py-1.5 ps-1.5 pe-2 transition-colors xl:pe-2.5",
+          "inline-flex size-10 shrink-0 items-center justify-center gap-2 rounded-2xl border bg-[var(--surface-2)] transition-colors",
+          "xl:size-auto xl:max-w-[11rem] xl:justify-start xl:py-1.5 xl:ps-1.5 xl:pe-2.5",
           open ? "border-gold/55" : "border-[var(--line)] hover:border-gold",
         )}
         aria-label="منوی حساب"

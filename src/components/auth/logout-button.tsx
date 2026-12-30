@@ -1,16 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { useAuthStore } from "@/store/auth.store";
 import { Button } from "@/components/ui/button";
-
-const ConfirmDialog = dynamic(
-  () => import("@/components/ui/confirm-dialog").then((mod) => ({ default: mod.ConfirmDialog })),
-  { ssr: false },
-);
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export function LogoutButton({
   className,

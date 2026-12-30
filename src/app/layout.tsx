@@ -88,7 +88,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${vazirmatn.variable} ${vazirmatn.className} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col font-sans">
+      <body className="flex min-h-full flex-col overflow-x-clip font-sans">
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
         <AppProviders>{children}</AppProviders>
       </body>

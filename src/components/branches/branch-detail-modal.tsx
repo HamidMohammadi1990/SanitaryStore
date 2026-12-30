@@ -1,10 +1,24 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Clock, MapPin, ParkingMeter, Phone, Ruler, UserRound, X } from "lucide-react";
 import type { Branch } from "@/data/branches";
 import { AppImage } from "@/components/media/app-image";
+
+const BranchDetailMap = dynamic(
+  () =>
+    import("@/components/branches/branch-detail-map").then((mod) => ({
+      default: mod.BranchDetailMap,
+    })),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="skeleton-shimmer h-40 w-full lg:h-44" aria-hidden />
+    ),
+  },
+);
 
 export function BranchDetailModal({
   branch,
@@ -148,7 +162,7 @@ export function BranchDetailModal({
               ))}
             </div>
             <div className="mt-5 overflow-hidden rounded-2xl border border-[var(--line)]">
-              <iframe title={`نقشه ${branch.name}`} src={branch.mapEmbed} className="h-40 w-full border-0 lg:h-44" loading="lazy" />
+              <BranchDetailMap key={branch.slug} branch={branch} />
             </div>
           </div>
 

@@ -94,7 +94,7 @@ export function HeroSlider() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [loaded, setLoaded] = useState<Set<number>>(() => new Set([0]));
+  const [loaded, setLoaded] = useState<Set<number>>(() => new Set([0, 1]));
   const touchStart = useRef<number | null>(null);
   const reducedMotion = useRef(false);
   const count = heroSlides.length;

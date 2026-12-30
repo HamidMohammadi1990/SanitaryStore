@@ -1,11 +1,25 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
-import { Clock, ParkingMeter, Phone, Ruler, UserRound } from "lucide-react";
+import { Clock, MapPin, ParkingMeter, Phone, Ruler, UserRound } from "lucide-react";
 import type { Branch } from "@/data/branches";
 import { AppImage } from "@/components/media/app-image";
 import { Container } from "@/components/ui/container";
 import { BranchDetailModal } from "@/components/branches/branch-detail-modal";
+
+const BranchesMap = dynamic(
+  () => import("@/components/branches/branches-map").then((mod) => ({ default: mod.BranchesMap })),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="skeleton-shimmer min-h-[min(22rem,55vh)] w-full rounded-[1.35rem] border border-[var(--line)] sm:min-h-[26rem]"
+        aria-hidden
+      />
+    ),
+  },
+);
 
 function BranchCard({
   branch,
@@ -94,6 +108,19 @@ export function BranchesDirectory({ branches }: { branches: Branch[] }) {
 
   return (
     <Container className="space-y-8 py-10 sm:space-y-10 sm:py-14">
+      <section className="space-y-3" aria-labelledby="branches-map-heading">
+        <div>
+          <h2 id="branches-map-heading" className="heading-display flex items-center gap-2 text-xl font-semibold sm:text-2xl">
+            <MapPin className="size-5 text-gold" aria-hidden />
+            نقشه شعب
+          </h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            روی مارکر فروشگاه بزنید تا جزئیات همان شعبه باز شود.
+          </p>
+        </div>
+        <BranchesMap branches={branches} activeSlug={openSlug} onSelect={setOpenSlug} />
+      </section>
+
       <BranchCard branch={featured} featured onOpen={() => setOpenSlug(featured.slug)} />
       <div className="grid gap-6 md:grid-cols-2">
         {rest.map((branch) => (

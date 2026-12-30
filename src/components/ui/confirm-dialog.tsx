@@ -49,7 +49,7 @@ export function ConfirmDialog({
   return createPortal(
     <div
       data-confirm-dialog
-      className="fixed inset-0 z-[140] flex items-end justify-center p-0 sm:items-center sm:p-6"
+      className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6"
     >
       <button
         type="button"
@@ -61,7 +61,7 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="relative z-10 w-full max-w-md rounded-t-[1.5rem] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-hover)] sm:rounded-[1.5rem] sm:p-6"
+        className="relative z-10 w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-hover)] sm:p-6"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>

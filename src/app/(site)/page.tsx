@@ -55,7 +55,7 @@ export default async function HomePage() {
               همه محصولات
             </Link>
           </div>
-          <ProductGrid products={products} />
+          <ProductGrid products={products} eagerImages={6} />
         </Container>
       </section>
       <BrandStrip brands={brands} />

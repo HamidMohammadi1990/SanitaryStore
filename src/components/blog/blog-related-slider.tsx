@@ -8,8 +8,20 @@ import { useCarouselOffset } from "@/hooks/use-carousel-offset";
 import { formatDate } from "@/lib/format";
 
 export function BlogRelatedSlider({ posts }: { posts: BlogPost[] }) {
-  const { viewportRef, itemRef, stepPx, offset, canPrev, canNext, shift, page, pageCount } =
-    useCarouselOffset(posts.length, 1);
+  const {
+    viewportRef,
+    itemRef,
+    slideWidth,
+    canPrev,
+    canNext,
+    shift,
+    page,
+    pageCount,
+    trackTransform,
+    isDragging,
+    viewportHandlers,
+    onClickCaptureGuard,
+  } = useCarouselOffset(posts.length, 1, { fullWidthBelowPx: 640 });
 
   if (!posts.length) return null;
 
@@ -26,16 +38,19 @@ export function BlogRelatedSlider({ posts }: { posts: BlogPost[] }) {
         onNext={() => shift("next")}
         page={page}
         pageCount={pageCount}
+        viewportHandlers={viewportHandlers}
         trackStyle={{
-          transform: `translate3d(${offset * stepPx}px, 0, 0)`,
-          transition: "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
+          transform: trackTransform,
+          transition: isDragging ? undefined : "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         {posts.map((post, index) => (
           <div
             key={post.id}
             ref={index === 0 ? itemRef : undefined}
-            className="w-[min(78vw,16.5rem)] shrink-0"
+            className="shrink-0 sm:w-[16.5rem]"
+            style={slideWidth ? { width: slideWidth } : undefined}
+            onClickCapture={onClickCaptureGuard}
           >
             <Link href={`/blog/${post.slug}`} className="soft-card soft-card-lift block overflow-hidden">
               <AppImage

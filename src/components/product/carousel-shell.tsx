@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, PointerEvent, ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -15,10 +15,13 @@ export function CarouselShell({
   page,
   pageCount,
   className,
+  viewportHandlers,
+  trackClassName,
 }: {
   viewportRef: React.RefObject<HTMLDivElement | null>;
   children: ReactNode;
   trackStyle?: CSSProperties;
+  trackClassName?: string;
   onPrev: () => void;
   onNext: () => void;
   canPrev: boolean;
@@ -26,6 +29,12 @@ export function CarouselShell({
   page: number;
   pageCount: number;
   className?: string;
+  viewportHandlers?: {
+    onPointerDown: (e: PointerEvent<HTMLDivElement>) => void;
+    onPointerMove: (e: PointerEvent<HTMLDivElement>) => void;
+    onPointerUp: (e: PointerEvent<HTMLDivElement>) => void;
+    onPointerCancel: (e: PointerEvent<HTMLDivElement>) => void;
+  };
 }) {
   const dots = Math.max(1, pageCount);
   const showNav = canPrev || canNext;
@@ -38,15 +47,15 @@ export function CarouselShell({
             type="button"
             disabled={!canPrev}
             onClick={onPrev}
-            className="product-carousel__nav product-carousel__nav--start"
+            className="product-carousel__nav product-carousel__nav--start hidden sm:grid"
             aria-label="قبلی"
           >
             <ChevronRight className="size-5" strokeWidth={2} aria-hidden />
           </button>
         ) : null}
 
-        <div ref={viewportRef} className="product-carousel__viewport">
-          <div className="product-carousel__track flex gap-4" style={trackStyle}>
+        <div ref={viewportRef} className="product-carousel__viewport" {...viewportHandlers}>
+          <div className={cn("product-carousel__track flex gap-4", trackClassName)} style={trackStyle}>
             {children}
           </div>
         </div>
@@ -56,7 +65,7 @@ export function CarouselShell({
             type="button"
             disabled={!canNext}
             onClick={onNext}
-            className="product-carousel__nav product-carousel__nav--end"
+            className="product-carousel__nav product-carousel__nav--end hidden sm:grid"
             aria-label="بعدی"
           >
             <ChevronLeft className="size-5" strokeWidth={2} aria-hidden />

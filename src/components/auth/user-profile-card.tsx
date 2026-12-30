@@ -18,22 +18,24 @@ export function UserProfileCard({
     return (
       <div
         className={cn(
-          "flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/80 p-3",
+          "min-w-0 max-w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)]/80 p-4",
           className,
         )}
       >
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gold/15 text-sm font-bold text-gold-deep dark:text-gold-soft">
-          {profileInitials(user.name)}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{user.name}</p>
-          <p className="truncate text-xs text-[var(--muted)]" dir="ltr">
-            {formatMobileDisplay(user.phone)}
-          </p>
+        <div className="flex items-start gap-3">
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-gold/15 text-sm font-bold text-gold-deep dark:text-gold-soft">
+            {profileInitials(user.name)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold leading-6">{user.name}</p>
+            <p className="mt-0.5 text-xs leading-5 text-[var(--muted)]" dir="ltr">
+              {formatMobileDisplay(user.phone)}
+            </p>
+            <span className="mt-2 inline-flex rounded-full bg-[var(--surface-2)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--muted)]">
+              {role}
+            </span>
+          </div>
         </div>
-        <span className="shrink-0 rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted)]">
-          {role}
-        </span>
       </div>
     );
   }

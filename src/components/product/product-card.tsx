@@ -7,7 +7,13 @@ import { WishlistButton } from "./wishlist-button";
 import { brands } from "@/data/brands";
 import { AppImage } from "@/components/media/app-image";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  imageEager,
+}: {
+  product: Product;
+  imageEager?: boolean;
+}) {
   const brand = brands.find((item) => item.id === product.brandId);
 
   return (
@@ -19,6 +25,7 @@ export function ProductCard({ product }: { product: Product }) {
             alt={product.name}
             className="absolute inset-0"
             sizes="(max-width: 768px) 50vw, 25vw"
+            eager={imageEager}
             imageClassName="group-hover:scale-105 duration-700"
           />
           <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-ink/40 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />

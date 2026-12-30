@@ -34,7 +34,7 @@ export function ProductResults({
 
   return (
     <div className="mt-6">
-      <ProductGrid products={products} />
+      <ProductGrid products={products} eagerImages={page === 1 ? 6 : 0} />
       <Pagination
         page={page}
         pageCount={pageCountOf(total, pageSize)}

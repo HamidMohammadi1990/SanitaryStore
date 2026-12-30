@@ -17,6 +17,9 @@ export interface Branch {
   image: string;
   images: string[];
   mapEmbed: string;
+  /** مختصات برای نقشه Leaflet */
+  lat: number;
+  lng: number;
   highlights: string[];
   services: string[];
   featured?: boolean;
@@ -41,6 +44,8 @@ export const branches: Branch[] = [
     images: [I.interior, I.faucet, I.basin, I.bathLux],
     mapEmbed:
       "https://maps.google.com/maps?q=%DA%A9%D8%B1%D8%AC%20%D9%85%D8%B4%DA%A9%DB%8C%D9%86%20%D8%AF%D8%B4%D8%AA&t=&z=14&ie=UTF8&iwloc=&output=embed",
+    lat: 35.7482,
+    lng: 50.9518,
     highlights: ["شوروم اصلی شیرآلات و سرویس", "اتاق نمونه سرویس مستر", "مشاوره ابعاد روشویی در محل"],
     services: ["فروش حضوری", "نصب تخصصی", "گارانتی رسمی"],
     featured: true,
@@ -63,6 +68,8 @@ export const branches: Branch[] = [
     images: [I.kitchen, I.cooktop, I.oven, I.sink],
     mapEmbed:
       "https://maps.google.com/maps?q=%DA%A9%D8%B1%D8%AC%20%D9%85%D8%AD%D9%85%D8%AF%D8%B4%D9%87%D8%B1&t=&z=14&ie=UTF8&iwloc=&output=embed",
+    lat: 35.7345,
+    lng: 50.9062,
     highlights: ["تجهیزات آشپزخانه و هود", "گاز رومیزی و سینک", "تحویل سریع غرب کرج"],
     services: ["فروش حضوری", "نصب گاز و هود", "مشاوره کابینت"],
   },
@@ -84,6 +91,8 @@ export const branches: Branch[] = [
     images: [I.bathLux, I.mirror, I.shower, I.bathMod],
     mapEmbed:
       "https://maps.google.com/maps?q=%DA%A9%D8%B1%D8%AC%20%DA%AF%D9%88%D9%87%D8%B1%D8%AF%D8%B4%D8%AA&t=&z=14&ie=UTF8&iwloc=&output=embed",
+    lat: 35.8312,
+    lng: 50.9915,
     highlights: ["فینیش طلایی و مشکی", "کابینت روشویی آماده", "هماهنگی با طراح داخلی"],
     services: ["فروش حضوری", "مشاوره طراحی", "تحویل همان‌روز کرج"],
   },

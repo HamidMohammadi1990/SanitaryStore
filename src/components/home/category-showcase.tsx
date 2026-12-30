@@ -25,6 +25,8 @@ export function CategoryShowcase({ categories }: { categories: Category[] }) {
                 alt={category.name}
                 className="absolute inset-0"
                 sizes={index === 0 ? "(max-width: 768px) 100vw, 50vw" : "(max-width: 768px) 50vw, 25vw"}
+                priority={index === 0}
+                eager={index > 0 && index < 4}
                 imageClassName="group-hover:scale-105 duration-700"
               />
               <div className="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/20 to-transparent" />

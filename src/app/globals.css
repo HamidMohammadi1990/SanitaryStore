@@ -475,6 +475,7 @@ body {
   min-width: 0;
   flex: 1;
   overflow: hidden;
+  touch-action: pan-y;
 }
 
 .product-carousel__track {
@@ -482,7 +483,6 @@ body {
 }
 
 .product-carousel__nav {
-  display: grid;
   flex-shrink: 0;
   place-items: center;
   align-self: center;
@@ -830,7 +830,6 @@ body {
 }
 
 .story-strip__nav {
-  display: grid;
   flex-shrink: 0;
   place-items: center;
   width: 2.5rem;
@@ -1544,6 +1543,62 @@ body {
   animation: bottom-sheet-fade 0.25s ease;
 }
 
+.mobile-nav-account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 28%, var(--line));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-gold) 14%, var(--surface)) 0%,
+    var(--surface) 55%
+  );
+}
+
+.mobile-nav-account__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-gold) 22%, transparent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-gold-deep);
+}
+
+.dark .mobile-nav-account__avatar {
+  color: var(--color-gold-soft);
+}
+
+.mobile-nav-account__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.mobile-nav-account__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.mobile-nav-account__meta {
+  margin-top: 0.15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
 .mobile-nav-section-label {
   font-size: 0.65rem;
   font-weight: 600;
@@ -1771,4 +1826,127 @@ body {
     animation: none;
     transition: none;
   }
+}
+
+/* ——— نقشه شعب (Leaflet) ——— */
+.branch-map-viewport {
+  background: var(--surface-2);
+  isolation: isolate;
+}
+
+.branch-map-viewport--embed .leaflet-container {
+  border-radius: 0;
+}
+
+.branch-map-viewport .leaflet-container {
+  height: 100%;
+  min-height: inherit;
+  font-family: var(--font-vazirmatn), Tahoma, sans-serif;
+  border-radius: inherit;
+}
+
+.branch-map-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.branch-map-marker__pin {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 1rem 1rem 1rem 0.35rem;
+  rotate: -45deg;
+  background: linear-gradient(145deg, #161310 0%, #2a241e 100%);
+  color: #e6d3a3;
+  border: 2px solid #c4a35a;
+  box-shadow: 0 10px 22px -10px rgba(22, 19, 16, 0.55);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+  cursor: pointer;
+}
+
+.branch-map-marker__pin--active {
+  transform: scale(1.12);
+  border-color: #e6d3a3;
+  box-shadow: 0 14px 28px -8px rgba(196, 163, 90, 0.65);
+}
+
+.branch-map-marker__icon {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  rotate: 45deg;
+}
+
+.branch-map-marker__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.branch-map-viewport .leaflet-tooltip.branch-map-tooltip {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--font-vazirmatn), Tahoma, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.branch-map-tooltip__inner {
+  padding: 0.55rem 0.85rem 0.6rem;
+  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 35%, var(--line));
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow-hover);
+  font-family: var(--font-vazirmatn), Tahoma, sans-serif;
+  text-align: center;
+}
+
+.branch-map-tooltip__title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.branch-map-tooltip__meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.branch-map-viewport .leaflet-tooltip-top.branch-map-tooltip::before {
+  border-top-color: var(--surface);
+  margin-bottom: -1px;
+}
+
+.branch-map-viewport .leaflet-tooltip-bottom.branch-map-tooltip::before {
+  border-bottom-color: var(--surface);
+}
+
+.branch-map-viewport .leaflet-tooltip-left.branch-map-tooltip::before {
+  border-left-color: var(--surface);
+}
+
+.branch-map-viewport .leaflet-tooltip-right.branch-map-tooltip::before {
+  border-right-color: var(--surface);
+}
+
+.dark .branch-map-viewport .leaflet-tooltip-top.branch-map-tooltip::before {
+  border-top-color: var(--surface);
+}
+
+.branch-map-viewport .leaflet-tooltip.branch-map-tooltip.leaflet-tooltip-fade {
+  transition: opacity 0.15s ease;
 }

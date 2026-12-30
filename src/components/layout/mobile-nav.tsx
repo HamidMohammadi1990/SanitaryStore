@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   BookOpen,
@@ -11,6 +11,7 @@ import {
   Info,
   LayoutGrid,
   LogIn,
+  LogOut,
   Mail,
   MapPinned,
   Phone,
@@ -21,8 +22,8 @@ import {
 } from "lucide-react";
 import { Logo } from "./logo";
 import { SearchBox } from "./search-box";
-import { UserProfileCard } from "@/components/auth/user-profile-card";
-import { LogoutButton } from "@/components/auth/logout-button";
+import { MobileNavAccountCard } from "@/components/layout/mobile-nav-account-card";
+import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/store/auth.store";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { NAV_LINKS, SITE } from "@/lib/constants";
@@ -54,31 +55,53 @@ export function MobileNav({
   const [mounted, setMounted] = useState(false);
   const hydrated = useHydrated();
   const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+  const router = useRouter();
+  const [logoutConfirm, setLogoutConfirm] = useState(false);
 
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
+    if (!open) setLogoutConfirm(false);
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = prev;
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
     };
   }, [open]);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape") return;
+      if (logoutConfirm) {
+        setLogoutConfirm(false);
+        return;
+      }
+      onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, onClose, logoutConfirm]);
 
   if (!mounted || !open) return null;
 
+  function confirmLogout() {
+    logout();
+    setLogoutConfirm(false);
+    onClose();
+    router.push("/login");
+  }
+
   return createPortal(
-    <div className="fixed inset-0 z-[70] lg:hidden" role="presentation">
+    <div className="fixed inset-0 z-[70] overflow-hidden overscroll-none lg:hidden" role="presentation">
       <button
         type="button"
         aria-label="بستن منو"
@@ -89,7 +112,7 @@ export function MobileNav({
         role="dialog"
         aria-modal="true"
         aria-label="منوی اصلی"
-        className="mobile-nav-panel absolute top-0 bottom-0 right-0 flex w-[min(100%,21.5rem)] flex-col overflow-hidden rounded-s-[1.75rem] border-s border-[var(--line)] bg-[var(--background)] shadow-[-12px_0_48px_-16px_rgba(22,19,16,0.35)]"
+        className="mobile-nav-panel absolute top-0 bottom-0 right-0 flex w-[min(100vw,21.5rem)] max-w-full flex-col overflow-hidden rounded-s-[1.75rem] border-s border-[var(--line)] bg-[var(--background)] shadow-[-12px_0_48px_-16px_rgba(22,19,16,0.35)]"
       >
         <div className="relative shrink-0 border-b border-[var(--line)] px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
           <div
@@ -109,7 +132,7 @@ export function MobileNav({
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-4">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-4">
           <SearchBox className="mb-5 shrink-0" onNavigate={onClose} />
 
           <p className="mobile-nav-section-label mb-2 px-1">منوی اصلی</p>
@@ -156,24 +179,27 @@ export function MobileNav({
           <p className="mobile-nav-section-label mb-2 mt-6 px-1">حساب کاربری</p>
           {hydrated && user ? (
             <>
-              <UserProfileCard user={user} compact className="mb-2" />
+              <MobileNavAccountCard user={user} />
               <Link
                 href="/account"
                 onClick={onClose}
-                className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-3 transition hover:border-gold/35"
+                className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-3.5 transition hover:border-gold/35"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-gold-deep dark:text-gold-soft">
                   <LogIn className="size-[1.125rem]" aria-hidden />
                 </span>
                 <span className="text-sm font-medium">مدیریت حساب</span>
               </Link>
-              <LogoutButton
-                variant="nav"
-                onAfterLogout={onClose}
-                className="mt-2 flex w-full items-center gap-3 rounded-2xl border border-dashed border-[var(--line)] px-3 py-3 text-sm font-medium text-[var(--muted)] transition hover:border-gold/35"
+              <button
+                type="button"
+                onClick={() => setLogoutConfirm(true)}
+                className="mt-2 flex w-full items-center gap-3 rounded-2xl border border-dashed border-[var(--line)] px-3 py-3.5 text-sm font-medium text-[var(--muted)] transition hover:border-gold/35"
               >
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+                  <LogOut className="size-[1.125rem]" aria-hidden />
+                </span>
                 خروج از حساب
-              </LogoutButton>
+              </button>
             </>
           ) : (
             <>
@@ -228,6 +254,39 @@ export function MobileNav({
           <p className="mt-3 px-1 text-center text-[11px] leading-5 text-[var(--muted)]">{SITE.hours}</p>
         </div>
       </nav>
+
+      {logoutConfirm ? (
+        <div className="absolute inset-0 z-[80] flex items-center justify-center p-4" role="presentation">
+          <button
+            type="button"
+            className="absolute inset-0 bg-ink/80 backdrop-blur-[2px]"
+            aria-label="بستن"
+            onClick={() => setLogoutConfirm(false)}
+          />
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="mobile-logout-title"
+            aria-describedby="mobile-logout-desc"
+            className="relative w-full max-w-sm rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-hover)]"
+          >
+            <h2 id="mobile-logout-title" className="heading-display text-lg font-semibold">
+              خروج از حساب
+            </h2>
+            <p id="mobile-logout-desc" className="mt-2 text-sm leading-7 text-[var(--muted)]">
+              از حساب کاربری خارج می‌شوید؟ برای ورود دوباره باید شماره موبایل و رمز عبور را وارد کنید.
+            </p>
+            <div className="mt-5 flex flex-col-reverse gap-2">
+              <Button type="button" variant="outline" className="w-full" onClick={() => setLogoutConfirm(false)}>
+                ماندن در حساب
+              </Button>
+              <Button type="button" className="w-full" onClick={confirmLogout}>
+                خروج از حساب
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>,
     document.body,
   );

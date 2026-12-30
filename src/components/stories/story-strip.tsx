@@ -1,7 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Story } from "@/models/story";
@@ -22,7 +29,14 @@ export function StoryStrip({ stories }: { stories: Story[] }) {
   const [visibleCount, setVisibleCount] = useState(4);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
+  const dragStartXRef = useRef<number | null>(null);
+  const didSwipeRef = useRef(false);
+  const [dragDx, setDragDx] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
   const seenStoryIds = useStoryEngagementStore((s) => s.seenStoryIds);
+
+  const SWIPE_THRESHOLD_PX = 48;
+  const DRAG_CLICK_GUARD_PX = 10;
 
   const maxOffset = Math.max(0, stories.length - visibleCount);
 
@@ -60,15 +74,68 @@ export function StoryStrip({ stories }: { stories: Story[] }) {
     [maxOffset],
   );
 
+  const onViewportPointerDown = useCallback((e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse") return;
+    dragStartXRef.current = e.clientX;
+    didSwipeRef.current = false;
+    setDragDx(0);
+    setIsDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }, []);
+
+  const onViewportPointerMove = useCallback((e: PointerEvent<HTMLDivElement>) => {
+    if (dragStartXRef.current === null) return;
+    const dx = e.clientX - dragStartXRef.current;
+    if (Math.abs(dx) > DRAG_CLICK_GUARD_PX) didSwipeRef.current = true;
+    setDragDx(dx);
+  }, []);
+
+  const finishViewportDrag = useCallback(
+    (clientX: number) => {
+      if (dragStartXRef.current === null) return;
+      const dx = clientX - dragStartXRef.current;
+      dragStartXRef.current = null;
+      setDragDx(0);
+      setIsDragging(false);
+
+      if (Math.abs(dx) < SWIPE_THRESHOLD_PX) return;
+      if (dx > 0) shift("prev");
+      else shift("next");
+    },
+    [shift],
+  );
+
+  const onViewportPointerUp = useCallback(
+    (e: PointerEvent<HTMLDivElement>) => {
+      if (dragStartXRef.current === null) return;
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+      finishViewportDrag(e.clientX);
+    },
+    [finishViewportDrag],
+  );
+
+  const onViewportPointerCancel = useCallback(() => {
+    if (dragStartXRef.current === null) return;
+    dragStartXRef.current = null;
+    setDragDx(0);
+    setIsDragging(false);
+  }, []);
+
+  const closeViewer = useCallback(() => setOpen(false), []);
+
   if (stories.length === 0) return null;
 
   const canPrev = offset > 0;
   const canNext = offset < maxOffset;
-  const translateX = offset * stepPx;
-
-  const closeViewer = useCallback(() => setOpen(false), []);
+  const translateX = offset * stepPx - dragDx;
 
   function openAt(index: number) {
+    if (didSwipeRef.current) {
+      didSwipeRef.current = false;
+      return;
+    }
     setStartIndex(index);
     setOpen(true);
   }
@@ -96,16 +163,26 @@ export function StoryStrip({ stories }: { stories: Story[] }) {
               type="button"
               disabled={!canPrev}
               onClick={() => shift("prev")}
-              className="story-strip__nav"
+              className="story-strip__nav hidden sm:grid"
               aria-label="استوری‌های قبلی"
             >
               <ChevronRight className="size-5" strokeWidth={2} aria-hidden />
             </button>
 
-            <div ref={viewportRef} className="story-strip__viewport min-w-0 flex-1 overflow-hidden">
+            <div
+              ref={viewportRef}
+              className="story-strip__viewport min-w-0 flex-1 overflow-hidden"
+              onPointerDown={onViewportPointerDown}
+              onPointerMove={onViewportPointerMove}
+              onPointerUp={onViewportPointerUp}
+              onPointerCancel={onViewportPointerCancel}
+            >
               <ul
                 ref={trackRef}
-                className="story-strip__track flex list-none gap-4 p-0 transition-transform duration-300 ease-out will-change-transform"
+                className={cn(
+                  "story-strip__track flex list-none gap-4 p-0 will-change-transform",
+                  isDragging ? "transition-none" : "transition-transform duration-300 ease-out",
+                )}
                 style={{ transform: `translate3d(${translateX}px, 0, 0)` }}
               >
                 {stories.map((story, index) => {
@@ -130,7 +207,8 @@ export function StoryStrip({ stories }: { stories: Story[] }) {
                                 alt={story.title}
                                 fill
                                 draggable={false}
-                                loading="lazy"
+                                loading={index < 8 ? "eager" : "lazy"}
+                                fetchPriority={index < 4 ? "high" : "auto"}
                                 decoding="async"
                                 quality={75}
                                 sizes="80px"
@@ -159,7 +237,7 @@ export function StoryStrip({ stories }: { stories: Story[] }) {
               type="button"
               disabled={!canNext}
               onClick={() => shift("next")}
-              className="story-strip__nav"
+              className="story-strip__nav hidden sm:grid"
               aria-label="استوری‌های بعدی"
             >
               <ChevronLeft className="size-5" strokeWidth={2} aria-hidden />
