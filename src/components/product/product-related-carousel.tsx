@@ -55,11 +55,11 @@ export function ProductRelatedCarousel({ products }: { products: Product[] }) {
           <div
             key={product.id}
             ref={index === 0 ? itemRef : undefined}
-            className="shrink-0 sm:w-[19rem]"
+            className="shrink-0 sm:w-[17rem]"
             style={slideWidth ? { width: slideWidth } : undefined}
             onClickCapture={onClickCaptureGuard}
           >
-            <ProductCard product={product} />
+            <ProductCard product={product} variant="compact" imageEager={index < 3} />
           </div>
         ))}
       </CarouselShell>

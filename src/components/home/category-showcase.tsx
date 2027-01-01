@@ -6,19 +6,15 @@ import { AppImage } from "@/components/media/app-image";
 
 export function CategoryShowcase({ categories }: { categories: Category[] }) {
   return (
-    <section className="py-20">
+    <section className="pb-16 pt-6 sm:pb-20 sm:pt-8">
       <Container>
-        <SectionHeading
-          eyebrow="دسته‌بندی‌ها"
-          title="از سرویس تا آشپزخانه"
-          description="مجموعه کامل لوازم بهداشتی و تجهیزات توکار، با زیرشاخه‌های دقیق برای انتخاب سریع‌تر."
-        />
-        <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <SectionHeading title="دسته‌بندی‌ها" />
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:mt-8 md:grid-cols-3 lg:grid-cols-4">
           {categories.map((category, index) => (
             <Link
               key={category.id}
               href={`/categories/${category.slug}`}
-              className={`soft-card soft-card-lift group relative overflow-hidden ${index === 0 ? "md:col-span-2 md:row-span-2 min-h-72" : "min-h-44"}`}
+              className={`soft-card soft-card-lift group relative min-h-44 overflow-hidden ${index === 0 ? "md:col-span-2 md:row-span-2 md:min-h-72" : ""}`}
             >
               <AppImage
                 src={category.image}

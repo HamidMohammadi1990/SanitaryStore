@@ -80,8 +80,8 @@ async function ProductDetails({
   return (
     <div className="pb-16 sm:pb-20">
       <JsonLd data={productJsonLd(product, category)} />
-      <Container className="pt-5 sm:pt-6">
-        <Breadcrumbs items={breadcrumbs} className="mb-6 sm:mb-8" />
+      <Container className="pt-3 sm:pt-6">
+        <Breadcrumbs items={breadcrumbs} className="mb-3 text-[0.8125rem] sm:mb-8 sm:text-sm" />
 
         <section className="product-layout" aria-label={product.name}>
           <ProductGallery

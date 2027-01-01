@@ -150,7 +150,7 @@ export function StoryStrip({ stories }: { stories: Story[] }) {
   return (
     <>
       <section
-        className="border-b border-[var(--line)] bg-[var(--surface)] pt-4 pb-9 sm:pt-5 sm:pb-10"
+        className="border-b border-[var(--line)] bg-[var(--surface)] pt-3 pb-4 sm:pt-4 sm:pb-5"
         aria-label="استوری‌های خورشید"
       >
         <Container>
@@ -220,7 +220,7 @@ export function StoryStrip({ stories }: { stories: Story[] }) {
                         </span>
                         <span
                           className={cn(
-                            "story-strip__title pointer-events-none w-full select-none text-center text-[0.65rem] leading-4 sm:text-xs",
+                            "story-strip__title pointer-events-none w-full select-none text-center text-[0.625rem] leading-[0.95rem] sm:text-[0.6875rem] sm:leading-4",
                             seen ? "story-strip__title--seen" : "story-strip__title--new",
                           )}
                         >

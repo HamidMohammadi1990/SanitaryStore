@@ -11,12 +11,32 @@ function discountPercent(price: number, compareAt?: number) {
   return Math.round((1 - price / compareAt) * 100);
 }
 
+function ProductPriceBlock({
+  product,
+  discount,
+}: {
+  product: Product;
+  discount: number | null;
+}) {
+  return (
+    <div className="product-buy-col__price">
+      {discount ? (
+        <span className="mb-1 inline-block text-xs font-semibold text-rose-600 dark:text-rose-300">
+          {formatNumber(discount)}٪ تخفیف
+        </span>
+      ) : null}
+      <Price amount={product.price} compareAt={product.compareAtPrice} className="text-[1.65rem]" />
+      <p className="mt-1 text-[11px] text-[var(--muted)]">قیمت برای یک عدد · شامل مالیات</p>
+    </div>
+  );
+}
+
 export function ProductInfoPanel({ product }: { product: Product }) {
   const discount = discountPercent(product.price, product.compareAtPrice);
 
   return (
     <aside className="product-buy-col">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="product-buy-col__badges flex flex-wrap items-center gap-2">
         {product.isNew ? <Badge>جدید</Badge> : null}
         {product.isBestSeller ? (
           <Badge className="bg-ink text-gold-soft dark:bg-gold dark:text-ink">پرفروش</Badge>
@@ -39,30 +59,24 @@ export function ProductInfoPanel({ product }: { product: Product }) {
         </span>
       </div>
 
-      <h1 className="heading-display font-display text-[1.7rem] leading-snug sm:text-[2rem]">
+      <h1 className="product-buy-col__title heading-display font-display text-[1.45rem] leading-snug sm:text-[2rem]">
         {product.name}
       </h1>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <ProductPriceBlock product={product} discount={discount} />
+
+      <div className="product-buy-col__rating flex flex-wrap items-center gap-x-4 gap-y-2">
         <Rating value={product.rating} count={product.reviewCount} />
         {product.tags.length ? (
           <p className="text-xs text-[var(--muted)]">{product.tags.join(" · ")}</p>
         ) : null}
       </div>
 
-      <p className="text-sm leading-7 text-[var(--muted)]">{product.shortDescription}</p>
+      <p className="product-buy-col__desc text-sm leading-7 text-[var(--muted)]">{product.shortDescription}</p>
 
-      <div className="product-buy-col__price">
-        {discount ? (
-          <span className="mb-1 inline-block text-xs font-semibold text-rose-600 dark:text-rose-300">
-            {formatNumber(discount)}٪ تخفیف
-          </span>
-        ) : null}
-        <Price amount={product.price} compareAt={product.compareAtPrice} className="text-[1.65rem]" />
-        <p className="mt-1 text-[11px] text-[var(--muted)]">قیمت برای یک عدد · شامل مالیات</p>
+      <div className="product-buy-col__buy w-full">
+        <AddToCart product={product} />
       </div>
-
-      <AddToCart product={product} />
 
       <ul className="product-trust-row" aria-label="ضمانت خرید">
         <li>
@@ -82,7 +96,6 @@ export function ProductInfoPanel({ product }: { product: Product }) {
           ساخت {product.origin}
         </li>
       </ul>
-
     </aside>
   );
 }

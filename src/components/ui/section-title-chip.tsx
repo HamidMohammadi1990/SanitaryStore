@@ -35,7 +35,6 @@ export function SectionTitleChip({
         className,
       )}
     >
-      <span className="section-title-chip__mark" aria-hidden />
       <div className="section-title-chip__content">
         {eyebrow && !latin ? (
           <span className="section-title-chip__eyebrow section-title-chip__eyebrow--fa">{eyebrow}</span>

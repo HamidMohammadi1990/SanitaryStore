@@ -6,19 +6,23 @@ import { Rating } from "@/components/ui/rating";
 import { WishlistButton } from "./wishlist-button";
 import { brands } from "@/data/brands";
 import { AppImage } from "@/components/media/app-image";
+import { cn } from "@/lib/cn";
 
 export function ProductCard({
   product,
   imageEager,
+  variant = "default",
 }: {
   product: Product;
   imageEager?: boolean;
+  variant?: "default" | "compact";
 }) {
   const brand = brands.find((item) => item.id === product.brandId);
+  const compact = variant === "compact";
 
   return (
     <article className="soft-card soft-card-lift group relative flex h-full flex-col overflow-hidden">
-      <div className="relative aspect-[4/5] overflow-hidden">
+      <div className={cn("relative overflow-hidden", compact ? "aspect-[5/4]" : "aspect-[4/5]")}>
         <Link href={`/order/${product.slug}`} className="absolute inset-0 block">
           <AppImage
             src={product.images[0]}
@@ -39,15 +43,28 @@ export function ProductCard({
         </div>
         <WishlistButton productId={product.id} className="absolute top-3 left-3 z-10" />
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-5">
-        <p className="text-[11px] tracking-[0.18em] text-gold-deep uppercase dark:text-gold-soft">
+      <div className={cn("flex flex-1 flex-col", compact ? "gap-1.5 p-3.5 sm:p-4" : "gap-2 p-5")}>
+        <p
+          className={cn(
+            "text-gold-deep uppercase dark:text-gold-soft",
+            compact ? "text-[10px] tracking-[0.14em]" : "text-[11px] tracking-[0.18em]",
+          )}
+        >
           {brand?.nameEn}
         </p>
-        <Link href={`/order/${product.slug}`} className="heading-display line-clamp-2 text-sm leading-6">
+        <Link
+          href={`/order/${product.slug}`}
+          className={cn(
+            "heading-display text-sm leading-snug",
+            compact ? "line-clamp-1" : "line-clamp-2 leading-6",
+          )}
+        >
           {product.name}
         </Link>
-        <p className="line-clamp-2 text-xs leading-5 text-[var(--muted)]">{product.shortDescription}</p>
-        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+        {compact ? null : (
+          <p className="line-clamp-2 text-xs leading-5 text-[var(--muted)]">{product.shortDescription}</p>
+        )}
+        <div className={cn("mt-auto flex items-end justify-between gap-2", compact ? "pt-2" : "gap-3 pt-4")}>
           <Price amount={product.price} compareAt={product.compareAtPrice} />
           <Rating value={product.rating} />
         </div>
